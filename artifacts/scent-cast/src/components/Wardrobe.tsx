@@ -2662,7 +2662,7 @@ export const Wardrobe: React.FC<{
                           <button
                             type="button"
                             onClick={() => setBottleImageToolsOpen((o) => !o)}
-                            className={`p-1.5 rounded-md border border-white/10 bg-white/[0.04] text-scent-text-muted hover:text-white hover:bg-white/[0.08] transition-colors flex items-center justify-center ${
+                            className={`relative after:absolute after:-inset-2 after:content-[''] p-1.5 rounded-md border border-white/10 bg-white/[0.04] text-scent-text-muted hover:text-white hover:bg-white/[0.08] transition-colors flex items-center justify-center ${
                               bottleImageToolsOpen ? 'text-scent-accent border-scent-accent/30 bg-scent-accent/5' : ''
                             }`}
                             title="Adjust bottle image and settings"
@@ -2722,7 +2722,7 @@ export const Wardrobe: React.FC<{
                               <button
                                 type="button"
                                 onClick={() => setEnlargeOpen(true)}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.04] px-3.5 py-1.5 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/35 hover:bg-scent-accent/[0.08] hover:text-scent-accent"
+                                className="relative inline-flex items-center gap-1.5 rounded-md border border-white/15 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] bg-white/[0.04] px-3.5 py-1.5 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/35 hover:bg-scent-accent/[0.08] hover:text-scent-accent"
                                 aria-label="Enlarge bottle image"
                               >
                                 <Maximize2 size={13} strokeWidth={1.75} />
@@ -3667,7 +3667,7 @@ export const Wardrobe: React.FC<{
                     />
                   </div>
                   <p className="mt-5 scent-type-label font-sans">
-                    Tap outside or Esc to close
+                    Tap outside<span className="hidden [@media(hover:hover)]:inline"> or press Esc</span> to close
                   </p>
                 </m.div>
               ) : null}

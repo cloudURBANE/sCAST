@@ -907,7 +907,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
                   ref={detailCloseButtonRef}
                   type="button"
                   onClick={closeSelectedDetail}
-                  className="text-[10px] uppercase tracking-[0.22em] text-white/58 hover:text-white transition-colors"
+                  className="-ml-2 min-h-11 min-w-11 px-2 text-[10px] uppercase tracking-[0.22em] text-white/58 hover:text-white transition-colors"
                 >
                   Close
                 </button>
@@ -1003,7 +1003,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
                               <button
                                 type="button"
                                 onClick={() => setEnlargeOpen(true)}
-                                className="inline-flex items-center gap-1.5 rounded-sm border border-white/12 bg-white/[0.05] px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold text-white/62 hover:bg-white/[0.1] hover:text-white transition-colors"
+                                className="relative inline-flex items-center gap-1.5 rounded-sm border border-white/12 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] bg-white/[0.05] px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold text-white/62 hover:bg-white/[0.1] hover:text-white transition-colors"
                                 aria-label="Enlarge bottle image"
                               >
                                 <Maximize2 size={13} strokeWidth={1.75} />
@@ -1106,7 +1106,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
                     />
                   </div>
                   <p className="mt-5 text-[10px] uppercase tracking-[0.35em] text-white/50 font-bold font-sans">
-                    Tap outside or Esc to close
+                    Tap outside<span className="hidden [@media(hover:hover)]:inline"> or press Esc</span> to close
                   </p>
                 </m.div>
               ) : null}

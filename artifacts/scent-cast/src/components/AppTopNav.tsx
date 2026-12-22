@@ -314,7 +314,7 @@ export const AppTopNav: React.FC<AppTopNavProps> = ({
   }, [location.pathname]);
 
   const authControl = authToken ? (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 min-[360px]:gap-3">
       <NotificationFeed />
       <AccountMenu
         authEmail={authEmail}
@@ -377,7 +377,7 @@ export const AppTopNav: React.FC<AppTopNavProps> = ({
                   src="/nav/scentbeam-nav-logo.png"
                   srcSet="/nav/scentbeam-nav-logo.png 1x, /nav/scentbeam-nav-logo@2x.png 2x"
                   alt="ScentBeam"
-                  className="h-9 w-auto max-w-[105px] min-[360px]:max-w-[126px] object-contain"
+                  className="h-9 w-auto max-w-[88px] min-[360px]:max-w-[126px] object-contain"
                   decoding="async"
                   draggable={false}
                 />

@@ -323,7 +323,7 @@ export function NotificationFeed() {
       <button
         type="button"
         onClick={() => handleNotificationClick(item)}
-        className="flex w-full items-start gap-3 rounded-[12px] p-3 pr-9 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
+        className="flex w-full items-start gap-3 rounded-[12px] p-3 pr-11 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
       >
         <span
           className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-black/40 ${
@@ -366,7 +366,7 @@ export function NotificationFeed() {
           deleteMutation.mutate(item.id);
         }}
         aria-label={t("notificationFeed.deleteAria")}
-        className="absolute right-2 top-2 rounded-full p-1 text-scent-text-subtle/55 opacity-100 transition-opacity duration-200 hover:bg-white/5 hover:text-destructive focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+        className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-scent-text-subtle/55 opacity-100 transition-opacity duration-200 hover:bg-white/5 hover:text-destructive focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
       >
         <Trash2 size={13} />
       </button>
@@ -383,7 +383,7 @@ export function NotificationFeed() {
           type="button"
           onClick={() => markAllReadMutation.mutate()}
           disabled={markAllReadMutation.isPending}
-          className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-scent-accent/80 transition-colors hover:text-scent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45 rounded-sm disabled:opacity-50"
+          className="-my-3 inline-flex min-h-11 items-center gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-scent-accent/80 transition-colors hover:text-scent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45 rounded-sm disabled:opacity-50"
         >
           <CheckCheck size={12} />
           <span>{t("notificationFeed.markAllRead")}</span>
@@ -465,12 +465,12 @@ export function NotificationFeed() {
       {headerActions}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-3 flex min-h-0 flex-1 flex-col">
-        <TabsList className="grid h-8 grid-cols-4 gap-0.5 rounded-full border border-scent-accent/15 bg-black/40 p-0.5">
+        <TabsList className="grid h-11 grid-cols-4 md:h-8 gap-0.5 rounded-full border border-scent-accent/15 bg-black/40 p-0.5">
           {TABS.map((tab) => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="truncate rounded-full px-1.5 py-1 text-[10px] font-bold uppercase tracking-[0.04em] text-scent-text-subtle transition-colors data-[state=active]:bg-scent-accent/15 data-[state=active]:text-scent-accent data-[state=active]:shadow-none"
+              className="h-full truncate rounded-full px-1.5 py-1 text-[10px] font-bold uppercase tracking-[0.04em] text-scent-text-subtle transition-colors data-[state=active]:bg-scent-accent/15 data-[state=active]:text-scent-accent data-[state=active]:shadow-none"
             >
               {t(tab.labelKey)}
             </TabsTrigger>
@@ -532,12 +532,12 @@ export function NotificationFeed() {
         </button>
       </DrawerTrigger>
       <DrawerContent className="scent-night-panel flex max-h-[85vh] flex-col border-scent-accent/18 bg-[#090604]/97 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] text-scent-text-primary backdrop-blur-md">
-        <div className="flex w-full justify-end pt-2">
+        <div className="flex w-full justify-end">
           <DrawerClose asChild>
             <button
               type="button"
               aria-label={t("notificationFeed.closeAria")}
-              className="rounded-full p-1 text-scent-text-subtle transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-scent-text-subtle transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
             >
               <X size={16} />
             </button>

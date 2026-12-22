@@ -178,7 +178,7 @@ export function VaultWithMeSelector({
                   setDraftEnabled(true);
                   setDraftIds(new Set(items.map(withMeItemId)));
                 }}
-                className="scent-type-chip rounded-full px-2.5 py-1 text-scent-text-muted hover:text-scent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
+                className="scent-type-chip min-h-11 rounded-full px-2.5 py-1 text-scent-text-muted md:min-h-0 hover:text-scent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
               >
                 Select all
               </button>
@@ -188,7 +188,7 @@ export function VaultWithMeSelector({
                   setDraftEnabled(true);
                   setDraftIds(new Set());
                 }}
-                className="scent-type-chip rounded-full px-2.5 py-1 text-scent-text-muted hover:text-scent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
+                className="scent-type-chip min-h-11 rounded-full px-2.5 py-1 text-scent-text-muted md:min-h-0 hover:text-scent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
               >
                 Clear
               </button>

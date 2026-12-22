@@ -904,6 +904,16 @@ function DashboardView() {
   const stateSettled = !authToken || onboardingResolved;
   const discoveryReady = onboardingCompleted || items.length >= 3;
   const agentActive = viewState === 'agent';
+
+  // Leaving the chat removes its close button, so hand focus back to the button
+  // that opened it instead of letting it fall to the top of the page.
+  const missionCtaRef = useRef<HTMLButtonElement | null>(null);
+  const wasAgentActiveRef = useRef(agentActive);
+  useEffect(() => {
+    const leftAgent = wasAgentActiveRef.current && !agentActive;
+    wasAgentActiveRef.current = agentActive;
+    if (leftAgent) missionCtaRef.current?.focus({ preventScroll: true });
+  }, [agentActive]);
   const vaultContentTransition = reduceMotion
     ? { duration: 0.01 }
     : { duration: 0.42, ease: SCENT_EASE_OUT_EXPO };
@@ -1352,6 +1362,7 @@ function DashboardView() {
                   {agentActive ? null : (
                     <m.button
                       key="signature-cta"
+                      ref={missionCtaRef}
                       type="button"
                       onClick={handleOpenMission}
                       onPointerEnter={prefetchScentMissionPanel}
