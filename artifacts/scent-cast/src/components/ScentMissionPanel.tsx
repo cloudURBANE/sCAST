@@ -70,6 +70,7 @@ import {
 import { BeamMessage } from '@/components/BeamMessage';
 import { BeamCard } from '@/components/BeamCard';
 import { BottleImage } from '@/components/BottleImage';
+import { apiFetch } from '@/lib/apiFetch';
 import type { Fragrance } from '@/components/Wardrobe';
 import { effectiveWithMeItems, type WithMeState } from '@/lib/withMe';
 import type { WeatherData } from '@/context/WeatherContext';
@@ -1931,7 +1932,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
       }, MISSION_TIMEOUT_MS);
 
       try {
-        const res = await fetch(SCENT_MISSION_ENDPOINT, {
+        const res = await apiFetch(SCENT_MISSION_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1954,7 +1955,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
           | (ScentMissionResponse & { error?: string })
           | null;
         if (!res.ok || !data) {
-          throw new Error(data?.error || `Mission request failed (${res.status}).`);
+          throw new Error(data?.error || 'The Beam Agent is unreachable right now. Try again in a moment.');
         }
         return data;
       } catch (err) {
@@ -2897,10 +2898,12 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
   const cueChipClass =
     'scent-beam-cue inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 scent-type-chip focus-visible:outline-none disabled:opacity-45';
 
-  const renderCueChip = (reply: QuickReply, key: string) => (
+  // The marquee's second copy only fills the loop: tappable, but not a tab stop.
+  const renderCueChip = (reply: QuickReply, key: string, isLoopCopy: boolean) => (
     <button
       key={key}
       type="button"
+      tabIndex={isLoopCopy ? -1 : undefined}
       onClick={() => handleQuickReply(reply)}
       disabled={busy}
       data-facet={reply.facet}
@@ -3129,7 +3132,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
                     aria-hidden={copy === 1}
                   >
                     {visibleQuickReplies.map((reply) =>
-                      renderCueChip(reply, `${copy}-${reply.facet}-${reply.value}`),
+                      renderCueChip(reply, `${copy}-${reply.facet}-${reply.value}`, copy === 1),
                     )}
                   </div>
                 ))}
@@ -3208,7 +3211,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
   const latestAgentId = lastMessage && lastMessage.role === 'agent' ? lastMessage.id : null;
 
   return (
-    <div className="relative flex min-h-0 w-full min-w-0 flex-col text-center" data-testid="scent-mission-panel">
+    <div className="scent-night-panel relative flex min-h-0 w-full min-w-0 flex-col text-center" data-testid="scent-mission-panel">
       {/* The title, progress, and close control now live in a header strip above
           the card (see App.tsx) so this surface is just the conversation. */}
       <div className="relative mx-auto w-full max-w-[52rem] overflow-hidden rounded-[calc(var(--radius-scent)-14px)]">

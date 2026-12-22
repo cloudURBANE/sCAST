@@ -257,9 +257,16 @@ export const CommentThread: React.FC<CommentThreadProps> = ({ postId, authToken,
           Loading comments
         </div>
       ) : detail.isError ? (
-        <p className="rounded-lg border border-red-500/18 bg-red-500/[0.055] px-4 py-3 text-sm text-red-100">
-          {detail.error instanceof Error ? detail.error.message : 'Comments are unavailable.'}
-        </p>
+        <div role="alert" className="scent-error-panel flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-lg border px-4 py-3 text-center text-sm">
+          <p className="scent-error-body">Comments couldn&apos;t be loaded.</p>
+          <button
+            type="button"
+            onClick={() => void detail.refetch()}
+            className="scent-error-action inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 scent-type-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+          >
+            Try again
+          </button>
+        </div>
       ) : (
         <div className="space-y-3">
           {commentTree.length === 0 ? (

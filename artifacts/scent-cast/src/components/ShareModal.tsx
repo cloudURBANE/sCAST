@@ -3,6 +3,7 @@ import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { SCENT_EASE_OUT_EXPO } from '@/lib/motion';
 import { X, Link, Check, Eye, EyeOff, ExternalLink, Search } from 'lucide-react';
 import { BottleImage } from '@/components/BottleImage';
+import { apiFetch as fetch } from '@/lib/apiFetch';
 import type { BottleImageAdjustment } from '@/lib/bottleImageAdjustment';
 import { useToast } from '@/hooks/use-toast';
 import { useModalBehavior } from '@/hooks/use-modal-behavior';
@@ -210,7 +211,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
             transition={{ duration: reduceMotion ? 0.12 : 0.22, ease: SCENT_EASE_OUT_EXPO }}
-            className="relative w-full sm:max-w-lg mx-0 sm:mx-6 bg-neutral-950 border-t sm:border border-white/10 sm:rounded-[1.5rem] overflow-hidden shadow-2xl flex flex-col"
+            className="scent-night-panel relative w-full sm:max-w-lg mx-0 sm:mx-6 bg-neutral-950 border-t sm:border border-white/10 sm:rounded-[1.5rem] overflow-hidden shadow-2xl flex flex-col"
             style={{ maxHeight: '90dvh' }}
             role="dialog"
             aria-modal="true"
@@ -222,7 +223,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                 <div className="w-1.5 h-1.5 rounded-full bg-scent-accent shrink-0" />
                 <div className="min-w-0">
                   <p id="share-modal-title" className="text-[11px] uppercase tracking-[0.5em] text-scent-accent font-bold">Share Vault</p>
-                  <p className="text-[11px] text-white/40 mt-0.5 font-sans">
+                  <p className="text-[11px] text-white/50 mt-0.5 font-sans">
                     {visibleCount} of {items.length} visible
                   </p>
                 </div>
@@ -240,7 +241,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             {/* Link row */}
             <div className="px-6 py-4 shrink-0 space-y-3 border-b border-white/5">
               <div className="flex gap-2">
-                <div className="flex-1 bg-white/[0.03] border border-white/10 px-4 py-3 text-[11px] text-white/40 font-mono truncate select-all">
+                <div className="flex-1 bg-white/[0.03] border border-white/10 px-4 py-3 text-[11px] text-white/50 font-mono truncate select-all">
                   {shareUrl || '—'}
                 </div>
                 <button
@@ -317,7 +318,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                       onChange={e => setSearch(e.target.value)}
                       placeholder="Search fragrances..."
                       aria-label="Search fragrances"
-                      className="w-full bg-white/[0.03] border border-white/10 pl-8 pr-4 py-2.5 text-[16px] text-white placeholder:text-white/35 focus:border-white/20 outline-none transition-colors font-sans"
+                      className="w-full bg-white/[0.03] border border-white/10 pl-8 pr-4 py-2.5 text-[16px] text-white placeholder:text-white/50 focus:border-white/20 outline-none transition-colors font-sans"
                     />
                   </div>
                 )}
@@ -372,8 +373,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
                       {/* Name */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] uppercase tracking-[0.3em] text-white/30 font-bold truncate">{item.brand}</p>
-                        <p className={`font-serif italic text-base leading-tight truncate transition-colors ${isHidden ? 'text-white/30' : 'text-white'}`}>
+                        <p className="text-[11px] uppercase tracking-[0.3em] text-white/50 font-bold truncate">{item.brand}</p>
+                        <p className={`font-serif italic text-base leading-tight truncate transition-colors ${isHidden ? 'text-white/50' : 'text-white'}`}>
                           {item.name}
                         </p>
                       </div>
@@ -383,7 +384,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                         {isPending ? (
                           <div className="w-4 h-4 border border-white/20 border-t-white/60 rounded-full motion-safe:animate-spin" />
                         ) : isHidden ? (
-                          <EyeOff size={15} strokeWidth={1.75} className="text-white/20 group-hover:text-white/50 transition-colors" />
+                          <EyeOff size={15} strokeWidth={1.75} className="text-white/40 group-hover:text-white/60 transition-colors" />
                         ) : (
                           <Eye size={15} strokeWidth={1.75} className="text-white/50 group-hover:text-white transition-colors" />
                         )}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "@/context/AuthContext";
 import { AppFooter } from "@/components/AppFooter";
+import { apiFetch as fetch, readableErrorMessage } from "@/lib/apiFetch";
 
 type Billing = {
   checkoutEnabled: boolean;
@@ -37,7 +38,10 @@ export default function BillingPage() {
         })
         .then(setBilling)
         .catch((e) => {
-          if (!controller.signal.aborted) setError(e.message);
+          if (!controller.signal.aborted)
+            setError(
+              readableErrorMessage(e, "Billing could not be loaded. Please try again."),
+            );
         });
     }
     return () => controller.abort();
@@ -62,9 +66,7 @@ export default function BillingPage() {
         throw new Error("Could not open secure billing.");
       window.location.assign(url.href);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Billing is temporarily unavailable.",
-      );
+      setError(readableErrorMessage(e, "Billing is temporarily unavailable."));
     } finally {
       setBusy(null);
     }
@@ -73,7 +75,7 @@ export default function BillingPage() {
     "scent-primary-button inline-flex min-h-11 items-center justify-center rounded-full px-6 disabled:opacity-50";
   return (
     <>
-      <main className="relative z-10 mx-auto min-h-[70svh] max-w-3xl px-6 pb-16 pt-[calc(var(--topbar-h)+2rem)] text-foreground">
+      <main className="scent-paper-ink relative z-10 mx-auto min-h-[70svh] max-w-3xl px-6 pb-16 pt-[calc(var(--topbar-h)+2rem)] text-foreground">
         <Link to="/" className="text-scent-accent">
           Back to collection
         </Link>

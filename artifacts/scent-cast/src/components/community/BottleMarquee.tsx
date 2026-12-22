@@ -205,7 +205,7 @@ export const BottleMarquee: React.FC<BottleMarqueeProps> = React.memo(({ items, 
       <section className="scent-community-marquee" aria-label="Community fragrance marquee">
         <div className="flex items-center justify-center py-14">
           <p className="scent-type-label">
-            {isError ? 'Community unavailable' : 'No community fragrances yet'}
+            {isError ? 'Community bottles unavailable' : 'No community fragrances yet'}
           </p>
         </div>
       </section>

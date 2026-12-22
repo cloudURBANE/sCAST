@@ -16,6 +16,7 @@ import { BrandGoldLabel } from '@/components/BrandGoldLabel';
 import { VaultCard } from '@/components/VaultCard';
 import { VaultGridModeToggle } from '@/components/VaultGridModeToggle';
 import type { BottleImageAdjustment } from '@/lib/bottleImageAdjustment';
+import { apiFetch as fetch } from '@/lib/apiFetch';
 import { APP_BRAND_MARK } from '@/lib/appBrand';
 import { useNavigate } from 'react-router';
 import { useToast } from '@/hooks/use-toast';
@@ -299,7 +300,7 @@ function DetailMetaStrip({ rows }: { rows: Array<{ label: string; value: string 
             key={label}
             className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-2 py-3 text-center sm:min-h-[3.125rem] sm:px-2.5"
           >
-            <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-white/40">{label}</p>
+            <p className="text-[8px] font-semibold uppercase tracking-[0.2em] text-white/50">{label}</p>
             <p
               className="max-w-full text-balance break-words text-[11px] font-medium leading-snug text-white/[0.82] sm:text-[12px]"
               title={value}
@@ -569,7 +570,7 @@ function ProfileScorePanel({
                   </p>
                 </>
               )}
-              <p className="mt-auto max-w-full text-[7px] sm:text-[9px] leading-tight uppercase tracking-[0.04em] sm:tracking-[0.2em] text-white/40 font-bold [overflow-wrap:anywhere]">{stat.label}</p>
+              <p className="mt-auto max-w-full text-[7px] sm:text-[9px] leading-tight uppercase tracking-[0.04em] sm:tracking-[0.2em] text-white/50 font-bold [overflow-wrap:anywhere]">{stat.label}</p>
             </div>
           );
         })}
@@ -727,7 +728,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
     // and be illegible for light-theme visitors. Painting an opaque `#030201`
     // floor (identical to the dark thread-field base) keeps dark theme
     // pixel-identical while giving light theme a legible dark base.
-    <div className="min-h-[100svh] relative overflow-x-hidden bg-[#030201]">
+    <div className="scent-night-panel min-h-[100svh] relative overflow-x-hidden bg-[#030201]">
       <nav aria-label="Primary" className="fixed top-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-top))] sm:h-[calc(72px+env(safe-area-inset-top))] border-b border-white/5 bg-black/78 backdrop-blur-sm z-50 px-4 sm:px-8 pt-[env(safe-area-inset-top)]">
         <div className="max-w-[1400px] mx-auto h-16 sm:h-[72px] flex items-center justify-center">
           <button
@@ -773,7 +774,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
           <div className="space-y-14 sm:space-y-16">
             <div className="text-center space-y-7 sm:space-y-8">
               <div className="space-y-3">
-                <p className="text-[10px] uppercase tracking-[0.6em] text-white/40 font-bold">Shared Vault</p>
+                <p className="text-[10px] uppercase tracking-[0.6em] text-white/50 font-bold">Shared Vault</p>
                 {/* Fixed warm-white (== dark-theme --color-foreground) so the
                     hero stays legible now that the page floor is always dark;
                     `text-foreground` would flip to dark ink under light theme
@@ -787,7 +788,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
               />
               <div className="scent-full-bleed w-full">
                 <div className="scent-entry-count w-full font-serif italic text-xl sm:text-2xl whitespace-nowrap">
-                  <span>{data.fragrances.length} Entries</span>
+                  <span>{data.fragrances.length} {data.fragrances.length === 1 ? 'Entry' : 'Entries'}</span>
                 </div>
               </div>
               {data.hideImages ? (
@@ -841,7 +842,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
                           <div>
-                            <p className="text-[9px] uppercase tracking-[0.5em] text-white/40 font-bold">{brand}</p>
+                            <p className="text-[9px] uppercase tracking-[0.5em] text-white/50 font-bold">{brand}</p>
                             <p className="font-serif italic text-2xl text-white leading-tight">{name}</p>
                           </div>
                         </div>
@@ -854,12 +855,12 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
             ) : (
               <div className="py-40 text-center border border-dashed border-white/10 rounded-scent">
                 <p className="font-serif italic text-4xl text-white/45">This vault is empty</p>
-                <p className="mt-3 text-sm text-white/40 font-sans">No fragrances have been shared yet.</p>
+                <p className="mt-3 text-sm text-white/50 font-sans">No fragrances have been shared yet.</p>
               </div>
             )}
 
             <div className="text-center pt-16 border-t border-white/5">
-              <p className="text-[9px] uppercase tracking-[0.4em] text-white/35 font-bold mb-3">Powered by</p>
+              <p className="text-[9px] uppercase tracking-[0.4em] text-white/50 font-bold mb-3">Powered by</p>
               <div className="flex items-center justify-center opacity-30">
                 <img
                   src="/nav/scentbeam-nav-logo.png"
@@ -879,7 +880,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
         {selectedItem ? (
           <div
             ref={detailModalRef}
-            className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
+            className="scent-night-panel fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
             role="dialog"
             aria-modal="true"
             aria-labelledby="share-fragrance-detail-title"
@@ -1059,7 +1060,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
                     Buying options unavailable
                   </button>
                 )}
-                <p className="mt-2 text-center text-[9px] leading-relaxed text-white/25 font-sans">
+                <p className="mt-2 text-center text-[9px] leading-relaxed text-white/50 font-sans">
                   {APP_BRAND_MARK} may earn a commission from purchases made through this link.
                 </p>
               </div>
@@ -1077,7 +1078,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-[130] flex flex-col items-center justify-center bg-black/93 px-4 py-12"
+                  className="scent-night-panel fixed inset-0 z-[130] flex flex-col items-center justify-center bg-black/93 px-4 py-12"
                   onClick={() => setEnlargeOpen(false)}
                 >
                   <button
@@ -1104,7 +1105,7 @@ export const SharePage: React.FC<{ userId: string }> = ({ userId }) => {
                       loading="eager"
                     />
                   </div>
-                  <p className="mt-5 text-[10px] uppercase tracking-[0.35em] text-white/35 font-bold font-sans">
+                  <p className="mt-5 text-[10px] uppercase tracking-[0.35em] text-white/50 font-bold font-sans">
                     Tap outside or Esc to close
                   </p>
                 </m.div>

@@ -201,12 +201,10 @@ const WEATHER_SCROLL_MAX_SECONDS = 160;
 const WEATHER_SCROLL_REDUCED_MOTION_SECONDS = 240;
 
 function AtmospherePlaceholder({ label, active }: { label: string; active: boolean }) {
-  return (
-    <span
-      className={`scent-atmosphere-placeholder${active ? '' : ' scent-atmosphere-placeholder--static'}`}
-      aria-label={active ? `Loading ${label}` : `${label} unavailable`}
-    />
-  );
+  // Once the request is over there is nothing left to wait for, and a bar that
+  // stays put reads as "still loading". Show an empty reading instead.
+  if (!active) return <span role="img" aria-label={`${label} unavailable`}>–</span>;
+  return <span className="scent-atmosphere-placeholder" role="img" aria-label={`Loading ${label}`} />;
 }
 
 // A hero ticker line, split into segments so the single "key" word or number
@@ -1410,6 +1408,8 @@ function DashboardView() {
               weather={weather}
               onSelectFragrance={openFragranceDetail}
               onExploreVault={items.length === 0 ? () => handleExpandArchive({ target: 'vault' }) : handleViewVault}
+              vaultStatus={items.length > 0 ? 'ready' : wardrobeError ? 'error' : wardrobeLoaded ? 'ready' : 'loading'}
+              onRetryVault={retryLoadWardrobe}
             />
           ) : null}
           </div>
@@ -1466,7 +1466,7 @@ function DashboardView() {
           <div
             ref={recommendationOverlayRef}
             key="recommendation-overlay"
-            className="fixed inset-0 z-[110] bg-black/95 flex flex-col"
+            className="scent-night-panel fixed inset-0 z-[110] bg-black/95 flex flex-col"
             role="dialog"
             aria-modal="true"
             aria-labelledby="recommendation-overlay-title"

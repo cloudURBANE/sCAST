@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/drawer";
 import {
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger
 } from "@/components/ui/tabs";
@@ -476,15 +477,15 @@ export function NotificationFeed() {
           ))}
         </TabsList>
 
-        <div className="scrollbar-thin mt-4 flex-1 space-y-2 overflow-y-auto pr-1.5">
+        <TabsContent value={activeTab} className="scrollbar-thin mt-4 flex-1 space-y-2 overflow-y-auto pr-1.5">
           {renderListBody()}
-        </div>
+        </TabsContent>
       </Tabs>
     </div>
   );
 
   const triggerClassName =
-    "relative flex h-11 w-11 items-center justify-center rounded-full border border-scent-accent/30 bg-black/35 shadow-[0_0_18px_rgba(0,0,0,0.4)] transition-colors hover:border-scent-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/55";
+    "scent-topbar-control relative flex h-11 w-11 items-center justify-center rounded-full border border-scent-accent/30 bg-black/35 shadow-[0_0_18px_rgba(0,0,0,0.4)] transition-colors hover:border-scent-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/55";
 
   // Numeric unread badge (was a presence-only dot — 1 and 30 unread looked
   // identical). Caps at 9+ to stay inside the pill on small triggers.
@@ -514,7 +515,7 @@ export function NotificationFeed() {
         <PopoverContent
           align="end"
           sideOffset={10}
-          className="h-[28rem] w-[22rem] rounded-[18px] border-scent-accent/20 bg-[#090604]/95 p-4 text-scent-text-primary shadow-[0_22px_60px_rgba(0,0,0,0.7)] backdrop-blur-md"
+          className="scent-night-panel h-[28rem] max-h-[var(--radix-popover-content-available-height)] w-[22rem] rounded-[18px] border-scent-accent/20 bg-[#090604]/95 p-4 text-scent-text-primary shadow-[0_22px_60px_rgba(0,0,0,0.7)] backdrop-blur-md"
         >
           {feedContent}
         </PopoverContent>
@@ -530,7 +531,7 @@ export function NotificationFeed() {
           {unreadBadge}
         </button>
       </DrawerTrigger>
-      <DrawerContent className="flex max-h-[85vh] flex-col border-scent-accent/18 bg-[#090604]/97 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] text-scent-text-primary backdrop-blur-md">
+      <DrawerContent className="scent-night-panel flex max-h-[85vh] flex-col border-scent-accent/18 bg-[#090604]/97 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] text-scent-text-primary backdrop-blur-md">
         <div className="flex w-full justify-end pt-2">
           <DrawerClose asChild>
             <button

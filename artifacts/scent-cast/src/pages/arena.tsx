@@ -130,10 +130,20 @@ export const ArenaPage: React.FC<ArenaPageProps> = ({
         ) : isError && battles.length === 0 ? (
           <section className="mx-auto w-full max-w-5xl py-2 sm:py-6" aria-labelledby="arena-preview-title">
             <div role="status" className="mb-5 rounded-2xl border border-scent-accent/20 bg-scent-surface/35 px-4 py-3 text-center text-sm text-scent-text-muted sm:mb-7 sm:px-6">
-              Live community battles are temporarily unavailable. Your saved fragrances are still here to preview.
+              <p>
+                Live community battles are temporarily unavailable.
+                {previewFragrances.length >= 2 ? ' Your saved fragrances are still here to preview.' : ''}
+              </p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="scent-paper-ink mt-2 inline-flex min-h-11 items-center justify-center rounded-full border border-scent-accent/30 px-5 text-sm font-semibold text-scent-accent transition-colors hover:bg-scent-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/60"
+              >
+                Try again
+              </button>
             </div>
             {previewFragrances.length >= 2 ? (
-              <div className="overflow-hidden rounded-[calc(var(--radius-scent)+4px)] border border-scent-accent/28 bg-[radial-gradient(ellipse_at_50%_0%,rgb(var(--scent-accent-rgb)/0.1),transparent_64%),#050403] p-4 shadow-[inset_0_1px_0_rgba(255,236,183,0.06),0_28px_70px_-46px_rgba(0,0,0,0.95)] sm:p-8">
+              <div className="scent-night-panel overflow-hidden rounded-[calc(var(--radius-scent)+4px)] border border-scent-accent/28 bg-[radial-gradient(ellipse_at_50%_0%,rgb(var(--scent-accent-rgb)/0.1),transparent_64%),#050403] p-4 shadow-[inset_0_1px_0_rgba(255,236,183,0.06),0_28px_70px_-46px_rgba(0,0,0,0.95)] sm:p-8">
                 <div className="mx-auto max-w-2xl text-center">
                   <p className="scent-type-label text-scent-accent">Your vault · head to head</p>
                   <h1 id="arena-preview-title" className="mt-2 font-serif text-3xl text-foreground sm:text-5xl">A matchup, ready when you are.</h1>
@@ -155,10 +165,10 @@ export const ArenaPage: React.FC<ArenaPageProps> = ({
                 <p className="mt-5 text-center text-xs text-scent-text-muted sm:mt-7 sm:text-sm">This is a visual preview; voting and community totals return when the live service is back.</p>
               </div>
             ) : (
-              <div className="mx-auto max-w-2xl rounded-2xl border border-scent-accent/20 bg-scent-surface/40 px-6 py-10 text-center">
+              <div className="scent-paper-ink mx-auto max-w-2xl rounded-2xl border border-scent-accent/20 bg-scent-surface/40 px-6 py-10 text-center">
                 <Swords className="mx-auto h-9 w-9 text-scent-accent" aria-hidden="true" />
                 <h1 id="arena-preview-title" className="mt-4 font-serif text-2xl text-foreground sm:text-3xl">Your matchup will appear here.</h1>
-                <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-scent-text-muted">Save at least two fragrances in your vault to see a personal Arena preview while live battles are unavailable.</p>
+                <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-scent-text-muted">Battles return here with the live service. Until then, two or more fragrances in your vault make a personal preview.</p>
                 <a href="/" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-scent-accent/30 px-5 text-sm font-semibold text-scent-accent transition-colors hover:bg-scent-accent/10">Open your vault</a>
               </div>
             )}

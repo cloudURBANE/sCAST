@@ -41,8 +41,8 @@ export const ArenaBattleSide: React.FC<ArenaBattleSideProps> = ({
   const contenderLabel = align === "left" ? "A" : "B";
 
   // Pre-vote: tapping the card opens the compare detail. Post-vote: tapping the
-  // chosen card starts the change flow (the stage owns the confirm dialog).
-  // Tapping the *other* card post-vote also routes through onVote (switch).
+  // *other* card starts the switch (the stage owns the confirm dialog); your own
+  // pick has nothing left to do.
   const cardActivate = () => {
     if (disabled) return;
     if (revealed) {
@@ -94,38 +94,33 @@ export const ArenaBattleSide: React.FC<ArenaBattleSideProps> = ({
     cardActivate();
   };
 
-  const handleCardKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (disabled) return;
-    if (event.key !== "Enter" && event.key !== " ") return;
-    // Let inner buttons own the keyboard activation.
-    if ((event.target as HTMLElement).closest("button")) return;
-    event.preventDefault();
-    cardActivate();
-  };
-
-  const cardAriaLabel = revealed
-    ? selected
-      ? `Your pick: ${side.name}. Tap to change.`
-      : `Switch pick to ${side.name}`
-    : `Compare ${side.name} head-to-head`;
+  const cardActionLabel = !revealed
+    ? `Compare ${side.name} head-to-head`
+    : selected
+      ? null
+      : `Switch pick to ${side.name}`;
 
   return (
     <article
-      role="button"
-      tabIndex={disabled ? undefined : 0}
-      aria-label={cardAriaLabel}
       onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerCancel={handlePointerCancel}
       style={{ touchAction: "pan-y" }}
       className={[
-        "relative flex h-full min-w-0 overflow-hidden rounded-lg bg-[rgba(4,3,2,0.9)] p-2 shadow-[0_22px_50px_-40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,236,183,0.08)] transition-[background-color,box-shadow] duration-200 hover:bg-[rgba(8,6,4,0.94)] hover:shadow-[0_34px_80px_-50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,236,183,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/58 sm:p-3 md:p-4",
+        "scent-night-panel scent-night-fill relative flex h-full min-w-0 overflow-hidden rounded-lg bg-[rgba(4,3,2,0.9)] p-2 shadow-[0_22px_50px_-40px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,236,183,0.08)] transition-[background-color,box-shadow] duration-200 hover:bg-[rgba(8,6,4,0.94)] hover:shadow-[0_34px_80px_-50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,236,183,0.12)] has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-scent-accent/58 sm:p-3 md:p-4",
         disabled ? "" : "cursor-pointer",
         selected ? "bg-scent-accent/[0.022]" : "",
       ].join(" ")}
     >
+      {/* The whole-card action for keyboards and screen readers. It can't be a
+          role on the article itself: a button's contents are not exposed, which
+          hid the Vote and Beam Power buttons inside it. */}
+      {cardActionLabel ? (
+        <button type="button" className="sr-only" disabled={disabled} onClick={cardActivate}>
+          {cardActionLabel}
+        </button>
+      ) : null}
       <div className="relative z-10 flex w-full flex-col">
         {/* Selected state: the gold top rail, the "your pick" check, and the
             card's rounded top edge fuse into ONE gold header — instead of a thin
@@ -238,7 +233,8 @@ export const ArenaBattleSide: React.FC<ArenaBattleSideProps> = ({
             className="scent-no-mobile-focus-ring mt-2 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-md border border-scent-accent/22 bg-scent-accent/[0.12] px-2 py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-scent-accent shadow-[inset_0_1px_0_rgba(255,236,183,0.08)] transition-colors hover:border-scent-accent/42 hover:bg-scent-accent/[0.16] hover:text-[#f0cf70] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/60 sm:min-h-10 sm:text-xs"
           >
             <Sparkles size={13} strokeWidth={1.9} aria-hidden="true" />
-            <span className="whitespace-nowrap">{signedIn ? "Add Beam Power" : "Sign in to add"}</span>
+            {/* The 320px card is narrower than this label, so it may take two lines there. */}
+            <span className="min-[360px]:whitespace-nowrap">{signedIn ? "Add Beam Power" : "Sign in to add"}</span>
           </button>
         </div>
 

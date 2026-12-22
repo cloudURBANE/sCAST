@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useAuth } from './AuthContext';
 import { useWeather } from './WeatherContext';
 import { useToast } from '@/hooks/use-toast';
+import { readableErrorMessage } from '@/lib/apiFetch';
 import type { Fragrance, DestinationType, EnergyState } from '@/components/Wardrobe';
 import type { BottleImageAdjustment } from '@/lib/bottleImageAdjustment';
 import { reconcileWardrobeItems } from '@/lib/wardrobeReconcile';
@@ -1253,6 +1254,8 @@ interface WardrobeContextType {
   clearPendingDetailOpen: () => void;
 }
 
+const VAULT_SAVE_FAILED_MESSAGE = "Your vault couldn't be updated. Please try again shortly.";
+
 const WardrobeContext = createContext<WardrobeContextType | undefined>(undefined);
 const WardrobeItemsContext = createContext<Fragrance[] | undefined>(undefined);
 const WardrobeShareModalActionsContext = createContext<Pick<WardrobeContextType, 'setIsShareModalOpen'> | undefined>(undefined);
@@ -1430,7 +1433,9 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return;
     }
 
-    setWardrobeError(null);
+    // An earlier error stays up until a load succeeds. Clearing it here made
+    // every retry and background poll flash the "Your collection starts here"
+    // card at people whose vault had simply not loaded.
     try {
       const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
       // Conditional poll: let the server short-circuit with 304 when nothing in
@@ -1466,6 +1471,7 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
       if (res.status === 304 && withMeRes.status !== 401) {
         // Server confirmed our copy is current — leave items untouched.
+        setWardrobeError(null);
         return;
       }
       if (res.status === 401 || withMeRes.status === 401) {
@@ -1485,6 +1491,7 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         throw new Error(`HTTP ${res.status}`);
       }
       const data: Fragrance[] = await res.json();
+      setWardrobeError(null);
       // Discard a payload that resolved across a mutation. The entry guard only
       // caught loads that *started* during a mutation; a poll already in-flight
       // when the user saves (e.g. Find Image) finishes after isMutatingRef has
@@ -1522,6 +1529,10 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const retryLoadWardrobe = useCallback(() => {
     if (authToken) {
       lastMutationRef.current = 0;
+      // Let the retry be seen: back to the skeleton when there is nothing else
+      // to show, otherwise just take the notice down while it runs.
+      setWardrobeError(null);
+      if (itemsRef.current.length === 0) setWardrobeLoaded(false);
       void loadWardrobe(authToken);
     }
   }, [authToken, loadWardrobe]);
@@ -2092,9 +2103,10 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         await loadAppState(authToken, abortController.signal);
       } catch (err) {
         if ((err as Error).name !== 'AbortError' && authTokenRef.current === authToken) {
+          // Keep the marker read above: a failed request says nothing about
+          // whether this person finished onboarding, and clearing it made
+          // returning users look brand new after an outage.
           console.error('Failed to load app-state', err);
-          setOnboardingCompleted(false);
-          writeOnboardingMarker(authToken, false);
         }
       } finally {
         if (!abortController.signal.aborted && authTokenRef.current === authToken) {
@@ -2211,7 +2223,7 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           const message =
             saved && typeof (saved as { error?: unknown }).error === 'string'
               ? (saved as { error: string }).error
-              : `Wardrobe save failed: HTTP ${res.status}`;
+              : VAULT_SAVE_FAILED_MESSAGE;
           throw new Error(message);
         }
         if (res.ok && saved) {
@@ -2245,14 +2257,14 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           }
           return { persisted: true, item: savedItem };
         }
-        throw new Error('Wardrobe save failed: empty API response');
+        throw new Error(VAULT_SAVE_FAILED_MESSAGE);
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Wardrobe save failed';
+        const message = readableErrorMessage(err, VAULT_SAVE_FAILED_MESSAGE);
         console.error('Failed to persist wardrobe item', err);
         setItems((prev) => prev.filter((i) => !sameWardrobeEntry(i, newItem)));
         toast({
           title: "Save Failed",
-          description: message,
+          description: `${newItem.name} wasn't added to your vault. ${message}`,
           variant: "destructive"
         });
         return { persisted: false, error: message };
@@ -3133,7 +3145,7 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       console.error(err);
       toast({
         title: "Delete Failed",
-        description: "Could not remove the fragrance. Re-syncing database.",
+        description: `${target.name} is still in your vault. Please try again shortly.`,
         variant: "destructive"
       });
       await loadWardrobe(authToken);
@@ -3200,7 +3212,7 @@ export const WardrobeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         throw new Error('With Me changed in another session. The latest set is shown; review and save again.');
       }
       if (!res.ok || !data) {
-        throw new Error(data?.error || `With Me save failed: HTTP ${res.status}`);
+        throw new Error(data?.error || "With Me couldn't be saved. Please try again shortly.");
       }
       const saved: WithMeState = {
         enabled: data.enabled === true,
@@ -3455,4 +3467,4 @@ export const useWardrobeShareModalActions = () => {
   }
   return context;
 };
-import { launchFetch as fetch } from "@/lib/launchFetch";
+import { launchApiFetch as fetch } from "@/lib/launchFetch";

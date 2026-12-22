@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "@/lib/apiFetch";
 import { normalizeApiBaseUrl } from "@/lib/imageProxy";
 
 const rawApiBase =
@@ -16,12 +17,7 @@ async function apiErrorMessage(res: Response, fallback: string): Promise<string>
       if (typeof value === "string" && value.trim()) return value.trim();
     }
   } catch {
-    try {
-      const text = await res.text();
-      if (text.trim()) return text.trim();
-    } catch {
-      return fallback;
-    }
+    // Not JSON, so not something the API wrote for people to read.
   }
   return fallback;
 }
@@ -61,7 +57,7 @@ export async function submitBeamPower(
   });
 
   if (!res.ok) {
-    throw new Error(await apiErrorMessage(res, `Beam Power failed with HTTP ${res.status}`));
+    throw new Error(await apiErrorMessage(res, "Beam Power couldn't be claimed. Please try again shortly."));
   }
   return (await res.json()) as SubmitBeamPowerResult;
 }

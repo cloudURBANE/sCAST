@@ -125,7 +125,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
     data,
     isLoading,
     isError,
-    error,
+    isFetchNextPageError,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
@@ -141,7 +141,9 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
 
   useEffect(() => {
     const node = loadMoreRef.current;
-    if (!node || !hasNextPage || typeof IntersectionObserver === 'undefined') return undefined;
+    // After a failed page the button is the way on. Auto-loading here would
+    // retry non-stop for as long as the sentinel stays in view.
+    if (!node || !hasNextPage || isError || typeof IntersectionObserver === 'undefined') return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -155,13 +157,15 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, posts.length]);
+  }, [fetchNextPage, hasNextPage, isError, isFetchingNextPage, posts.length]);
 
   if (isLoading) {
     return <CommunityLoadingState label="Loading community posts" />;
   }
 
-  if (isError) {
+  // Rooms already on screen stay there when a later load fails; the notice at
+  // the end of the list covers that case.
+  if (isError && posts.length === 0) {
     return (
       <div
         role="alert"
@@ -169,7 +173,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       >
         <p className="font-serif text-xl italic">The feed could not load.</p>
         <p className="scent-error-body mt-2 text-sm font-medium">
-          {error instanceof Error ? error.message : 'Community feed is unavailable.'}
+          Rooms are unavailable right now. Please try again shortly.
         </p>
         <button
           type="button"
@@ -252,12 +256,26 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
       </div>
 
       <div ref={loadMoreRef} className="flex min-h-16 items-center justify-center">
-        {hasNextPage ? (
+        {isError ? (
+          <div role="status" className="flex flex-col items-center gap-3 px-6 py-6 text-center">
+            <p className="text-sm leading-6 text-scent-text-muted">
+              {isFetchNextPageError ? "More rooms couldn't load." : "New rooms couldn't load."}
+            </p>
+            <button
+              type="button"
+              onClick={() => void (isFetchNextPageError ? fetchNextPage() : refetch())}
+              disabled={isFetchingNextPage || isRefetching}
+              className="scent-night-panel scent-night-fill inline-flex min-h-11 items-center gap-2 rounded-full border border-scent-accent/22 bg-black/58 px-5 py-2 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/42 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/80 disabled:pointer-events-none disabled:opacity-55"
+            >
+              Try again
+            </button>
+          </div>
+        ) : hasNextPage ? (
           <button
             type="button"
             onClick={() => void fetchNextPage()}
             disabled={isFetchingNextPage}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-scent-accent/22 bg-black/58 px-5 py-2 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/42 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/80 disabled:pointer-events-none disabled:opacity-55"
+            className="scent-night-panel scent-night-fill inline-flex min-h-11 items-center gap-2 rounded-full border border-scent-accent/22 bg-black/58 px-5 py-2 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/42 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/80 disabled:pointer-events-none disabled:opacity-55"
           >
             {isFetchingNextPage ? (
               <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
@@ -277,7 +295,7 @@ export const CommunityFeed: React.FC<CommunityFeedProps> = ({
               type="button"
               onClick={() => onStartRoom({ type: filters.type, tag: filters.tag })}
               aria-label={endCopy.ariaLabel}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-scent-accent/22 bg-black/58 px-5 py-2 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/42 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/80"
+              className="scent-night-panel scent-night-fill inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-scent-accent/22 bg-black/58 px-5 py-2 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/42 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/80"
             >
               <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
               <span>{endCopy.label}</span>

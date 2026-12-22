@@ -1,8 +1,11 @@
+import { apiFetch } from "./apiFetch.ts";
+
 // Cost-bearing public routes now distinguish paid and free signed-in accounts.
 // Attach a session ONLY to this app's API, never the external fragrance engine.
 export function launchFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
+  send: typeof fetch = globalThis.fetch,
 ): Promise<Response> {
   if (typeof window === "undefined" || !window.location?.href)
     return globalThis.fetch(input, init);
@@ -25,5 +28,14 @@ export function launchFetch(
   } catch {
     /* blocked storage leaves the request anonymous */
   }
-  return globalThis.fetch(input, { ...init, headers });
+  return send(input, { ...init, headers });
+}
+
+// The same for screens, where an outage should read as one plain failure. The
+// engine client stays on launchFetch: it picks its fallbacks from the raw error.
+export function launchApiFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> {
+  return launchFetch(input, init, apiFetch);
 }

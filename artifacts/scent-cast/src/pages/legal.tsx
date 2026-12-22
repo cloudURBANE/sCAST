@@ -32,7 +32,7 @@ function LegalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="relative z-10 min-h-[100svh] w-full text-foreground">
+    <main className="scent-paper-ink relative z-10 min-h-[100svh] w-full text-foreground">
       <div className="mx-auto w-full max-w-3xl px-6 pt-[calc(var(--topbar-h)+1.5rem)] pb-20 sm:px-8">
         <div className="flex items-center justify-between">
           <Link to="/" aria-label="Go to home" className="inline-flex opacity-80 transition-opacity hover:opacity-100">
@@ -59,7 +59,7 @@ function LegalLayout({
             {title}
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-7 text-scent-text-muted">{intro}</p>
-          <p className="mt-5 text-[11px] uppercase tracking-[0.18em] text-scent-text-subtle/80">
+          <p className="mt-5 text-[11px] uppercase tracking-[0.18em] text-scent-text-subtle/80 [[data-theme=light]_&]:text-scent-text-muted">
             Last updated · {LAST_UPDATED}
           </p>
         </header>
@@ -75,7 +75,7 @@ function LegalLayout({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-[12px] font-bold uppercase tracking-[0.22em] text-scent-accent/85">{title}</h2>
+      <h2 className="text-[12px] font-bold uppercase tracking-[0.22em] text-scent-accent/85 [[data-theme=light]_&]:text-scent-accent">{title}</h2>
       <div className="mt-3 space-y-3 text-[14px] leading-7 text-scent-text-muted">{children}</div>
     </section>
   );
@@ -94,7 +94,8 @@ function Bullets({ items }: { items: React.ReactNode[] }) {
   );
 }
 
-const inlineLink = "text-scent-accent underline-offset-2 hover:underline";
+const inlineLink =
+  "text-scent-accent underline decoration-scent-accent/50 underline-offset-2 hover:decoration-scent-accent";
 
 export function PrivacyPage() {
   return (
