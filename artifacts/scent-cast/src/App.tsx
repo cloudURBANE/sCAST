@@ -201,12 +201,10 @@ const WEATHER_SCROLL_MAX_SECONDS = 160;
 const WEATHER_SCROLL_REDUCED_MOTION_SECONDS = 240;
 
 function AtmospherePlaceholder({ label, active }: { label: string; active: boolean }) {
-  return (
-    <span
-      className={`scent-atmosphere-placeholder${active ? '' : ' scent-atmosphere-placeholder--static'}`}
-      aria-label={active ? `Loading ${label}` : `${label} unavailable`}
-    />
-  );
+  // Once the request is over there is nothing left to wait for, and a bar that
+  // stays put reads as "still loading". Show an empty reading instead.
+  if (!active) return <span role="img" aria-label={`${label} unavailable`}>–</span>;
+  return <span className="scent-atmosphere-placeholder" role="img" aria-label={`Loading ${label}`} />;
 }
 
 // A hero ticker line, split into segments so the single "key" word or number
@@ -906,6 +904,16 @@ function DashboardView() {
   const stateSettled = !authToken || onboardingResolved;
   const discoveryReady = onboardingCompleted || items.length >= 3;
   const agentActive = viewState === 'agent';
+
+  // Leaving the chat removes its close button, so hand focus back to the button
+  // that opened it instead of letting it fall to the top of the page.
+  const missionCtaRef = useRef<HTMLButtonElement | null>(null);
+  const wasAgentActiveRef = useRef(agentActive);
+  useEffect(() => {
+    const leftAgent = wasAgentActiveRef.current && !agentActive;
+    wasAgentActiveRef.current = agentActive;
+    if (leftAgent) missionCtaRef.current?.focus({ preventScroll: true });
+  }, [agentActive]);
   const vaultContentTransition = reduceMotion
     ? { duration: 0.01 }
     : { duration: 0.42, ease: SCENT_EASE_OUT_EXPO };
@@ -1354,6 +1362,7 @@ function DashboardView() {
                   {agentActive ? null : (
                     <m.button
                       key="signature-cta"
+                      ref={missionCtaRef}
                       type="button"
                       onClick={handleOpenMission}
                       onPointerEnter={prefetchScentMissionPanel}
@@ -1410,6 +1419,8 @@ function DashboardView() {
               weather={weather}
               onSelectFragrance={openFragranceDetail}
               onExploreVault={items.length === 0 ? () => handleExpandArchive({ target: 'vault' }) : handleViewVault}
+              vaultStatus={items.length > 0 ? 'ready' : wardrobeError ? 'error' : wardrobeLoaded ? 'ready' : 'loading'}
+              onRetryVault={retryLoadWardrobe}
             />
           ) : null}
           </div>
@@ -1466,7 +1477,7 @@ function DashboardView() {
           <div
             ref={recommendationOverlayRef}
             key="recommendation-overlay"
-            className="fixed inset-0 z-[110] bg-black/95 flex flex-col"
+            className="scent-night-panel fixed inset-0 z-[110] bg-black/95 flex flex-col"
             role="dialog"
             aria-modal="true"
             aria-labelledby="recommendation-overlay-title"

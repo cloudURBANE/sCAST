@@ -728,7 +728,7 @@ const ScentOfDayPostCard: React.FC<PostCardProps> = ({
           <BrandGoldLabel
             as="p"
             brand={brand}
-            className="mt-2 font-serif text-sm uppercase tracking-[0.14em] sm:mt-3 sm:text-xl sm:tracking-[0.18em]"
+            className="scent-brand-gold-label--start mt-2 font-serif text-sm uppercase tracking-[0.14em] sm:mt-3 sm:text-xl sm:tracking-[0.18em]"
           />
           {fragrance?.family ? (
             <p className="mt-2 max-w-lg text-xs leading-4 text-foreground/68 sm:mt-4 sm:text-sm sm:leading-6">

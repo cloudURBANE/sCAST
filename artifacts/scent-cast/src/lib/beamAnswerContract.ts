@@ -256,16 +256,17 @@ export function recommendCtaForState(state: BeamFlowState): {
  * Composer placeholder for the current state. Returns null for cold-start states
  * so the caller keeps its mode-specific opening copy.
  */
+// Keep these under about 24 characters: the phone composer cuts off the rest.
 export function composerPlaceholderForState(state: BeamFlowState): string | null {
   switch (state) {
     case 'thinking':
-      return 'Composing your recommendation…';
+      return 'Composing your pick…';
     case 'answered':
-      return 'Ask for alternatives, stronger picks, or a different vibe…';
+      return 'Ask for alternatives…';
     case 'needs_more_info':
-      return 'Add the missing detail — place, date, or vibe…';
+      return 'Add the missing detail…';
     case 'error':
-      return 'Adjust a detail and try again…';
+      return 'Adjust and try again…';
     case 'idle':
     case 'collecting_cues':
     default:

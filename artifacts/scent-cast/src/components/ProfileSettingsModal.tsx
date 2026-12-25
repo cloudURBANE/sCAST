@@ -4,6 +4,7 @@ import { SCENT_EASE_OUT_EXPO } from '@/lib/motion';
 import { BellRing, Check, CloudSun, Download, Languages, LocateFixed, LoaderCircle, Palette, ShieldAlert, SlidersHorizontal, Trash2, UserRound, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
+import { apiFetch as fetch, readableErrorMessage } from '@/lib/apiFetch';
 import { useModalBehavior } from '@/hooks/use-modal-behavior';
 import { useWeather } from '@/context/WeatherContext';
 import { useAuth } from '@/context/AuthContext';
@@ -53,7 +54,7 @@ const NotificationToggle: React.FC<{
   <div className="flex items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-black/20 px-3.5 py-3">
     <div className="min-w-0 flex-1">
       <p className="text-[12px] font-semibold leading-snug text-white/80">{label}</p>
-      <p className="mt-0.5 text-[11px] leading-snug text-white/40">{description}</p>
+      <p className="mt-0.5 text-[11px] leading-snug text-white/50">{description}</p>
     </div>
     <button
       type="button"
@@ -132,7 +133,7 @@ function SegmentedControl<T extends string>({
               </span>
             </span>
             {option.hint ? (
-              <span className="text-[11px] leading-snug text-white/40">{option.hint}</span>
+              <span className="text-[11px] leading-snug text-white/50">{option.hint}</span>
             ) : null}
           </button>
         );
@@ -349,7 +350,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
       });
       const data = (await res.json().catch(() => null)) as { username?: string | null; error?: string } | null;
       if (!res.ok) {
-        throw new Error(data?.error || `Could not save (HTTP ${res.status}).`);
+        throw new Error(data?.error || t('profile.genericError'));
       }
       const savedUsername = typeof data?.username === 'string' ? data.username : null;
       onSaved(savedUsername);
@@ -363,7 +364,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
       });
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('profile.genericError'));
+      setError(readableErrorMessage(err, t('profile.genericError')));
     } finally {
       setSaving(false);
     }
@@ -503,7 +504,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
             transition={{ duration: reduceMotion ? 0.12 : 0.22, ease: SCENT_EASE_OUT_EXPO }}
-            className="relative max-h-[92svh] w-full overflow-hidden border-t border-white/10 bg-neutral-950 shadow-2xl sm:mx-6 sm:max-w-xl sm:rounded-[1.5rem] sm:border"
+            className="scent-night-panel relative max-h-[92svh] w-full overflow-hidden border-t border-white/10 bg-neutral-950 shadow-2xl sm:mx-6 sm:max-w-xl sm:rounded-[1.5rem] sm:border"
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-modal-title"
@@ -515,7 +516,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                   <p id="profile-modal-title" className="text-[11px] font-bold uppercase tracking-[0.5em] text-scent-accent">
                     {t('settings.eyebrow')}
                   </p>
-                  <p className="mt-0.5 font-sans text-[11px] text-white/40">{t('settings.subtitle')}</p>
+                  <p className="mt-0.5 font-sans text-[11px] text-white/50">{t('settings.subtitle')}</p>
                 </div>
               </div>
               <button
@@ -539,7 +540,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-[11px] font-bold uppercase tracking-[0.34em] text-foreground">{t('profile.title')}</h3>
-                      <p className="mt-0.5 text-[11px] text-white/35">{t('profile.subtitle')}</p>
+                      <p className="mt-0.5 text-[11px] text-white/50">{t('profile.subtitle')}</p>
                     </div>
                   </div>
 
@@ -551,7 +552,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     }}
                   >
                     <label htmlFor="profile-username" className="block">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-white/35">{t('profile.usernameLabel')}</span>
+                      <span className="text-[11px] font-bold uppercase tracking-[0.32em] text-white/50">{t('profile.usernameLabel')}</span>
                       <input
                         id="profile-username"
                         ref={inputRef}
@@ -568,19 +569,19 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                         spellCheck={false}
                         aria-invalid={error ? true : undefined}
                         aria-describedby="profile-username-help"
-                        className="mt-2 w-full rounded-[10px] border border-white/10 bg-black/30 px-4 py-3 font-sans text-base text-white outline-none transition-[border-color,box-shadow] placeholder:text-white/35 focus:border-scent-accent/45 focus:ring-2 focus:ring-scent-accent/10"
+                        className="mt-2 w-full rounded-[10px] border border-white/10 bg-black/30 px-4 py-3 font-sans text-base text-white outline-none transition-[border-color,box-shadow] placeholder:text-white/50 focus:border-scent-accent/45 focus:ring-2 focus:ring-scent-accent/10"
                       />
                     </label>
 
                     <div className="flex items-center justify-between gap-3">
-                      <p id="profile-username-help" className="text-[11px] leading-snug text-white/35" aria-live="polite">
+                      <p id="profile-username-help" className="text-[11px] leading-snug text-white/50" aria-live="polite">
                         {error ? (
                           <span className="text-red-300">{error}</span>
                         ) : (
                           t('profile.help')
                         )}
                       </p>
-                      <span className="shrink-0 font-mono text-[11px] text-white/30">
+                      <span className="shrink-0 font-mono text-[11px] text-white/50">
                         {trimmed.length}/{USERNAME_MAX}
                       </span>
                     </div>
@@ -607,13 +608,13 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-[11px] font-bold uppercase tracking-[0.34em] text-foreground">{t('appearance.title')}</h3>
-                      <p className="mt-0.5 text-[11px] text-white/35">{t('appearance.subtitle')}</p>
+                      <p className="mt-0.5 text-[11px] text-white/50">{t('appearance.subtitle')}</p>
                     </div>
                   </div>
 
                   <div className="space-y-3">
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('appearance.themeLabel')}</p>
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('appearance.themeLabel')}</p>
                       <SegmentedControl<ThemeMode>
                         ariaLabel={t('appearance.themeLabel')}
                         value={theme}
@@ -625,7 +626,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                       />
                     </div>
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('appearance.accentLabel')}</p>
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('appearance.accentLabel')}</p>
                       <SegmentedControl<AccentName>
                         ariaLabel={t('appearance.accentLabel')}
                         value={accent}
@@ -646,13 +647,13 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-[11px] font-bold uppercase tracking-[0.34em] text-foreground">{t('scentTaste.title')}</h3>
-                      <p className="mt-0.5 text-[11px] text-white/35">{t('scentTaste.subtitle')}</p>
+                      <p className="mt-0.5 text-[11px] text-white/50">{t('scentTaste.subtitle')}</p>
                     </div>
                   </div>
 
                   <div className="space-y-4">
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('scentTaste.loveLabel')}</p>
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('scentTaste.loveLabel')}</p>
                       <div className="flex flex-wrap gap-2" role="group" aria-label={t('scentTaste.loveLabel')}>
                         {SCENT_FAMILIES.map((family) => (
                           <TasteChip
@@ -667,7 +668,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     </div>
 
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('scentTaste.avoidLabel')}</p>
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('scentTaste.avoidLabel')}</p>
                       <div className="flex flex-wrap gap-2" role="group" aria-label={t('scentTaste.avoidLabel')}>
                         {SCENT_FAMILIES.map((family) => (
                           <TasteChip
@@ -682,7 +683,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     </div>
 
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('scentTaste.longevityLabel')}</p>
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('scentTaste.longevityLabel')}</p>
                       <SegmentedControl<'short' | 'normal' | 'long'>
                         ariaLabel={t('scentTaste.longevityLabel')}
                         value={(scentPreferences.scentLastsOnMe ?? '') as 'short' | 'normal' | 'long'}
@@ -696,7 +697,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     </div>
 
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('scentTaste.projectionLabel')}</p>
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('scentTaste.projectionLabel')}</p>
                       <SegmentedControl<'subtle' | 'noticeable'>
                         ariaLabel={t('scentTaste.projectionLabel')}
                         value={(scentPreferences.projectionPreference ?? '') as 'subtle' | 'noticeable'}
@@ -722,11 +723,11 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                       </span>
                       <div className="min-w-0">
                         <h3 className="text-[11px] font-bold uppercase tracking-[0.34em] text-foreground">{t('language.title')}</h3>
-                        <p className="mt-0.5 text-[11px] text-white/35">{t('language.subtitle')}</p>
+                        <p className="mt-0.5 text-[11px] text-white/50">{t('language.subtitle')}</p>
                       </div>
                     </div>
 
-                    <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('language.label')}</p>
+                    <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('language.label')}</p>
                     <SegmentedControl<Locale>
                       ariaLabel={t('language.label')}
                       value={locale}
@@ -743,19 +744,19 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-[11px] font-bold uppercase tracking-[0.34em] text-foreground">{t('atmosphere.title')}</h3>
-                      <p className="mt-0.5 text-[11px] text-white/35">{locationSourceLabel}</p>
+                      <p className="mt-0.5 text-[11px] text-white/50">{locationSourceLabel}</p>
                     </div>
                   </div>
 
                   <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-[10px] border border-white/10 bg-black/25 px-3.5 py-3">
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('atmosphere.locationLabel')}</dt>
+                      <dt className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('atmosphere.locationLabel')}</dt>
                       <dd className="mt-1 min-w-0 truncate text-sm text-foreground" title={weatherLoading ? t('atmosphere.loading') : weatherLocation}>
                         {weatherLoading ? t('atmosphere.loading') : weatherLocation}
                       </dd>
                     </div>
                     <div className="rounded-[10px] border border-white/10 bg-black/25 px-3.5 py-3">
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">{t('atmosphere.statusLabel')}</dt>
+                      <dt className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">{t('atmosphere.statusLabel')}</dt>
                       <dd className="mt-1 min-w-0 truncate text-sm text-foreground" title={t(`atmosphere.status.${locationStatus}`)}>
                         {t(`atmosphere.status.${locationStatus}`)}
                       </dd>
@@ -785,7 +786,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                       </span>
                       <div className="min-w-0">
                         <h3 className="text-[11px] font-bold uppercase tracking-[0.34em] text-foreground">{t('notifications.title')}</h3>
-                        <p className="mt-0.5 text-[11px] text-white/35">{t('notifications.subtitle')}</p>
+                        <p className="mt-0.5 text-[11px] text-white/50">{t('notifications.subtitle')}</p>
                       </div>
                     </div>
 
@@ -838,7 +839,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
 
                         {pushState === 'on' && (
                           <div className="mt-3 space-y-2">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/30">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-white/50">
                               {t('notifications.whatToSend')}
                             </p>
                             <NotificationToggle
@@ -865,7 +866,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                           </div>
                         )}
 
-                        <p className="mt-3 text-[11px] leading-snug text-white/35">
+                        <p className="mt-3 text-[11px] leading-snug text-white/50">
                           {t('notifications.privacyNote')}
                         </p>
                       </>
@@ -881,7 +882,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                       </span>
                       <div className="min-w-0">
                         <h3 className="text-[11px] font-bold uppercase tracking-[0.34em] text-foreground">Data &amp; account</h3>
-                        <p className="mt-0.5 text-[11px] text-white/35">Download your data, or permanently delete your account.</p>
+                        <p className="mt-0.5 text-[11px] text-white/50">Download your data, or permanently delete your account.</p>
                       </div>
                     </div>
 

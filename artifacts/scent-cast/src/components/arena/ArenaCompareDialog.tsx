@@ -70,7 +70,7 @@ export const ArenaCompareDialog: React.FC<ArenaCompareDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-1.5rem)] max-w-2xl gap-0 overflow-x-hidden overflow-y-auto rounded-lg border border-scent-accent/18 bg-[rgba(5,4,3,0.97)] p-0 text-foreground shadow-[0_28px_90px_-48px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,236,183,0.08)]">
+      <DialogContent className="scent-night-panel w-[calc(100vw-1.5rem)] max-w-2xl gap-0 overflow-x-hidden overflow-y-auto rounded-lg border border-scent-accent/18 bg-[rgba(5,4,3,0.97)] p-0 text-foreground shadow-[0_28px_90px_-48px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,236,183,0.08)]">
         <div className="p-4 sm:p-6">
           <DialogHeader className="space-y-2 text-center">
             <p className="scent-type-label text-scent-accent">Head to head</p>
@@ -135,11 +135,11 @@ function CompareColumn({
 }): React.ReactElement {
   return (
     <div className="flex min-w-0 flex-col rounded-lg bg-[rgba(4,3,2,0.9)] p-2.5 shadow-[inset_0_0_0_1px_rgba(212,175,55,0.08)] sm:p-3.5">
-      <p className="scent-type-label text-center text-[10px] tracking-[0.1em] text-scent-accent/78 sm:text-[12px] sm:tracking-[0.14em]">
+      <p className="scent-type-label whitespace-nowrap text-center !text-[11px] !tracking-[0.06em] text-scent-accent/78 sm:!text-[12px] sm:!tracking-[0.14em]">
         {`Contender ${label}`}
       </p>
 
-      <div className="relative mt-2 aspect-[4/5] w-full overflow-hidden rounded-md bg-black/[0.18]">
+      <div className="relative mt-2 aspect-[5/4] w-full min-[360px]:aspect-[4/5] overflow-hidden rounded-md bg-black/[0.18]">
         <BottleImage
           src={side.imageUrl}
           alt={`${side.name}${side.brand ? ` by ${side.brand}` : ""}`}
@@ -178,15 +178,15 @@ function CompareColumn({
           available on a battle side; shared values are tagged as common ground
           so the head-to-head reads honestly even with thin data. */}
       <dl className="mt-2 flex flex-col gap-1.5 border-t border-scent-accent/10 pt-2.5">
-        <div className="flex items-baseline justify-between gap-2">
-          <dt className="scent-type-label text-[9px] text-scent-text-subtle">
+        <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+          <dt className="scent-type-label !text-[10px] !tracking-[0.1em] text-scent-text-subtle">
             House
           </dt>
-          <dd className="min-w-0 truncate text-right text-[11px] font-semibold text-scent-text-muted">
+          <dd className="min-w-0 text-center text-[11px] leading-snug [overflow-wrap:anywhere] sm:text-right font-semibold text-scent-text-muted">
             {side.brand ? (
               <>
                 {brandShared ? (
-                  <span className="mr-1 align-middle scent-type-label text-[8px] text-scent-accent/80">
+                  <span className="mr-1 scent-type-label !text-[9px] !tracking-[0.08em] text-scent-accent/80">
                     shared
                   </span>
                 ) : null}
@@ -197,15 +197,15 @@ function CompareColumn({
             )}
           </dd>
         </div>
-        <div className="flex items-baseline justify-between gap-2">
-          <dt className="scent-type-label text-[9px] text-scent-text-subtle">
+        <div className="flex flex-col items-center gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+          <dt className="scent-type-label !text-[10px] !tracking-[0.1em] text-scent-text-subtle">
             Family
           </dt>
-          <dd className="min-w-0 truncate text-right text-[11px] font-semibold text-scent-text-muted">
+          <dd className="min-w-0 text-center text-[11px] leading-snug [overflow-wrap:anywhere] sm:text-right font-semibold text-scent-text-muted">
             {family ? (
               <>
                 {familyShared ? (
-                  <span className="mr-1 align-middle scent-type-label text-[8px] text-scent-accent/80">
+                  <span className="mr-1 scent-type-label !text-[9px] !tracking-[0.08em] text-scent-accent/80">
                     shared
                   </span>
                 ) : null}

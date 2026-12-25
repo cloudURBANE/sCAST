@@ -6,6 +6,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
+import { apiFetch as fetch } from '@/lib/apiFetch';
 import { normalizeApiBaseUrl } from '@/lib/imageProxy';
 import {
   submitBeamPower,
@@ -170,12 +171,7 @@ async function apiErrorMessage(res: Response, fallback: string): Promise<string>
       if (typeof value === 'string' && value.trim()) return value.trim();
     }
   } catch {
-    try {
-      const text = await res.text();
-      if (text.trim()) return text.trim();
-    } catch {
-      return fallback;
-    }
+    // Not JSON, so not something the API wrote for people to read.
   }
 
   return fallback;
@@ -251,7 +247,7 @@ export async function fetchCommunityPostsPage(
   authToken?: string | null,
 ): Promise<CommunityPostsPage> {
   const res = await fetchPublicCommunityRead(postsQueryUrl(filters, cursor), authToken);
-  return readJson<CommunityPostsPage>(res, `Community feed failed with HTTP ${res.status}`);
+  return readJson<CommunityPostsPage>(res, "Rooms couldn't be loaded. Please try again shortly.");
 }
 
 export async function fetchCommunityPostDetail(
@@ -259,7 +255,7 @@ export async function fetchCommunityPostDetail(
   authToken?: string | null,
 ): Promise<CommunityPostDetail> {
   const res = await fetchPublicCommunityRead(appApiUrl(`/api/community/posts/${encodeURIComponent(postId)}`), authToken);
-  return readJson<CommunityPostDetail>(res, `Community post failed with HTTP ${res.status}`);
+  return readJson<CommunityPostDetail>(res, "This room couldn't be loaded. Please try again shortly.");
 }
 
 export function useCommunityPosts(filters: CommunityPostFilters, authToken: string | null) {
@@ -312,7 +308,7 @@ export function useCommunityPostDetail(postId: string, enabled: boolean, authTok
 
 export async function fetchPopularCommunityTags(authToken?: string | null): Promise<string[]> {
   const res = await fetchPublicCommunityRead(appApiUrl('/api/community/tags/popular'), authToken);
-  const data = await readJson<{ tags?: unknown }>(res, `Popular tags failed with HTTP ${res.status}`);
+  const data = await readJson<{ tags?: unknown }>(res, "Popular tags couldn't be loaded.");
   if (!Array.isArray(data.tags)) return [];
   // Normalize + dedupe so the filter chips always match the canonical tag form.
   const seen = new Set<string>();
@@ -482,7 +478,7 @@ export function useCreateCommunityPost(authToken: string | null) {
         headers: authHeaders(token),
         body: JSON.stringify(input),
       });
-      return readJson<{ post: CommunityPost }>(res, `Community post create failed with HTTP ${res.status}`);
+      return readJson<{ post: CommunityPost }>(res, "Your post couldn't be published. Please try again shortly.");
     },
     // Creating a post is rare and changes ordering/filtering, so a refetch is the
     // safe, correct choice here (unlike the per-card mutations below).
@@ -503,7 +499,7 @@ export function useCreateCommunityComment(authToken: string | null) {
         headers: authHeaders(token),
         body: JSON.stringify({ body: input.body, parentCommentId: input.parentCommentId ?? null }),
       });
-      return readJson<{ comment: CommunityComment }>(res, `Community comment failed with HTTP ${res.status}`);
+      return readJson<{ comment: CommunityComment }>(res, "Your comment couldn't be posted. Please try again shortly.");
     },
     // Optimistically bump the feed card's comment count; let the detail cache
     // refetch to surface the new comment itself (cheap, one post).
@@ -538,7 +534,7 @@ export function useToggleCommunityReaction(authToken: string | null) {
         headers: authHeaders(token),
         body: JSON.stringify(input),
       });
-      return readJson<ToggleCommunityReactionResult>(res, `Community reaction failed with HTTP ${res.status}`);
+      return readJson<ToggleCommunityReactionResult>(res, "Your reaction couldn't be saved. Please try again shortly.");
     },
     onMutate: async ({ targetType, targetId, reaction }) => {
       await Promise.all([
@@ -586,7 +582,7 @@ export function useCommunityBattleVote(authToken: string | null) {
           'reason' in input ? { choice: input.choice, reason: input.reason ?? null } : { choice: input.choice },
         ),
       });
-      return readJson<CreateCommunityVoteResult>(res, `Community vote failed with HTTP ${res.status}`);
+      return readJson<CreateCommunityVoteResult>(res, "Your vote couldn't be saved. Please try again shortly.");
     },
     onMutate: async ({ postId, choice, reason }) => {
       await Promise.all([

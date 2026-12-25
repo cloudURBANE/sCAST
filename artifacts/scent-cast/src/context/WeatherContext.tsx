@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from './AuthContext';
+import { apiFetch as fetch } from '@/lib/apiFetch';
 import { fetchOpenMeteoWeather } from '@/lib/openMeteoWeather';
 
 /** One normalized forecast day from the backend `/api/weather` payload. */
@@ -187,7 +188,7 @@ export const WeatherProvider: React.FC<{ children: React.ReactNode }> = ({ child
           console.error("Failed to fetch weather", err, fallbackErr);
           toast({
             title: "Weather Unreachable",
-            description: "Failed to load current weather conditions. Using default fallback profiles.",
+            description: "Live conditions couldn't be loaded. Your daily picks return with them.",
             variant: "destructive",
           });
         }

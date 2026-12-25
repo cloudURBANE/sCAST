@@ -108,7 +108,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
           // 44px diameter, same 1px hairline) so the two header controls read
           // as one matched pair — the avatar photo is already busier than the
           // bell, so its frame should not also be brighter.
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-scent-accent/30 bg-black/35 transition-colors hover:border-scent-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/55"
+          className="scent-topbar-control scent-paper-ink flex h-11 w-11 items-center justify-center rounded-full border border-scent-accent/30 bg-black/35 transition-colors hover:border-scent-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/55"
           aria-label={t('account.menuLabel')}
         >
           <Avatar className="h-10 w-10 border border-white/10 bg-scent-surface">
@@ -132,7 +132,7 @@ const AccountMenu: React.FC<AccountMenuProps> = ({
       <DropdownMenuContent
         align="start"
         sideOffset={10}
-        className={`w-56 rounded-[8px] border-scent-accent/25 bg-[#090604]/95 p-1.5 text-foreground shadow-[0_18px_48px_rgba(0,0,0,0.62)]${touchPerformanceMode ? '' : ' backdrop-blur-sm'}`}
+        className={`scent-night-panel w-56 rounded-[8px] border-scent-accent/25 bg-[#090604]/95 p-1.5 text-foreground shadow-[0_18px_48px_rgba(0,0,0,0.62)]${touchPerformanceMode ? '' : ' backdrop-blur-sm'}`}
       >
         {displayName ? (
           <>
@@ -297,9 +297,12 @@ export const AppTopNav: React.FC<AppTopNavProps> = ({
     const footerLogo = document.querySelector<HTMLElement>('[data-footer-brand-logo="true"]');
     if (!footerLogo || typeof IntersectionObserver === 'undefined') return;
 
+    // On phones the tab bar covers the bottom of the screen. A footer logo behind
+    // it isn't visible yet, so the header logo stays until it clears the bar.
+    const coveredByTabBar = window.matchMedia('(min-width: 768px)').matches ? 0 : 100;
     const observer = new IntersectionObserver(
       ([entry]) => setFooterLogoVisible(entry.isIntersecting),
-      { threshold: 0.1 },
+      { threshold: 0.1, rootMargin: `0px 0px -${coveredByTabBar}px 0px` },
     );
     observer.observe(footerLogo);
     return () => observer.disconnect();
@@ -311,7 +314,7 @@ export const AppTopNav: React.FC<AppTopNavProps> = ({
   }, [location.pathname]);
 
   const authControl = authToken ? (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 min-[360px]:gap-3">
       <NotificationFeed />
       <AccountMenu
         authEmail={authEmail}
@@ -374,7 +377,7 @@ export const AppTopNav: React.FC<AppTopNavProps> = ({
                   src="/nav/scentbeam-nav-logo.png"
                   srcSet="/nav/scentbeam-nav-logo.png 1x, /nav/scentbeam-nav-logo@2x.png 2x"
                   alt="ScentBeam"
-                  className="h-9 w-auto max-w-[105px] min-[360px]:max-w-[126px] object-contain"
+                  className="h-9 w-auto max-w-[88px] min-[360px]:max-w-[126px] object-contain"
                   decoding="async"
                   draggable={false}
                 />
@@ -435,7 +438,7 @@ export const AppTopNav: React.FC<AppTopNavProps> = ({
             border steps below the forecast card's in the outline hierarchy
             (nav chrome should be quieter than the content it floats over).
             The three equal-width segments keep the 44px+ item tap height. */}
-        <div className={`mx-auto grid max-w-sm grid-cols-3 rounded-full border border-scent-accent/12 bg-[rgba(8,6,4,0.94)] p-0.5 shadow-[0_18px_48px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,236,183,0.1)]${lowRenderBudget ? '' : ' backdrop-blur-md'}`}>
+        <div className={`scent-night-panel mx-auto grid max-w-sm grid-cols-3 rounded-full border border-scent-accent/12 bg-[rgba(8,6,4,0.94)] p-0.5 shadow-[0_18px_48px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,236,183,0.1)]${lowRenderBudget ? '' : ' backdrop-blur-md'}`}>
           {navItems.map((item) => {
             const Icon = item.icon;
             return (

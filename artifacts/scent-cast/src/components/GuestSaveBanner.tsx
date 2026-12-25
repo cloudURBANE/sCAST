@@ -38,7 +38,7 @@ export const GuestModeBanner: React.FC<GuestModeBannerProps> = ({
       style={{ top: 'var(--topbar-h, 4rem)' }}
       role="status"
     >
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 rounded-2xl border border-scent-accent/30 bg-neutral-950/95 px-4 py-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.95)] backdrop-blur-sm">
+      <div className="scent-night-panel mx-auto flex w-full max-w-2xl items-center gap-3 rounded-2xl border border-scent-accent/30 bg-neutral-950/95 px-4 py-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.95)] backdrop-blur-sm">
         <p className="min-w-0 flex-1 text-[12px] leading-snug text-white/75 font-sans sm:text-[13px]">
           <span className="font-semibold text-white">Browsing as guest.</span>{' '}
           Your vault is saved on this device only.
@@ -87,7 +87,7 @@ export const GuestSaveBanner: React.FC<GuestSaveBannerProps> = ({
       style={{ top: 'var(--topbar-h, 4rem)' }}
       role="status"
     >
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 rounded-2xl border border-scent-accent/30 bg-neutral-950/95 px-4 py-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.95)] backdrop-blur-sm">
+      <div className="scent-night-panel mx-auto flex w-full max-w-2xl items-center gap-3 rounded-2xl border border-scent-accent/30 bg-neutral-950/95 px-4 py-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.95)] backdrop-blur-sm">
         <p className="min-w-0 flex-1 text-[12px] leading-snug text-white/75 font-sans sm:text-[13px]">
           <span className="font-semibold text-white">{countLabel}</span> saved on this device.
           Sign in to keep them across devices.

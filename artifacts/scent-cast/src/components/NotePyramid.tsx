@@ -1077,7 +1077,7 @@ export const NotePyramid: React.FC<NotePyramidProps> = ({
           viewBox="0 0 360 420"
           overflow="visible"
           className={`relative z-10 h-full w-full overflow-visible${lightweightEffects ? '' : ' drop-shadow-[0_24px_44px_rgba(0,0,0,0.48)]'}`}
-          role="img"
+          role="group"
           aria-label="Interactive fragrance note pyramid"
         >
           <defs>

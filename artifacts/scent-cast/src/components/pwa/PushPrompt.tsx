@@ -128,7 +128,7 @@ export function PushPrompt() {
       role="dialog"
       aria-label="Enable ScentBeam notifications"
     >
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 rounded-2xl border border-neutral-800 bg-neutral-950/95 p-4 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.95)] backdrop-blur-md md:max-w-none">
+      <div className="scent-night-panel mx-auto flex w-full max-w-2xl flex-col gap-3 rounded-2xl border border-neutral-800 bg-neutral-950/95 p-4 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.95)] backdrop-blur-md md:max-w-none">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-scent-accent/40 bg-scent-accent/10 text-scent-accent">
             <Bell size={18} strokeWidth={2} aria-hidden />

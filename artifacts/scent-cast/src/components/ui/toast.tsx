@@ -39,7 +39,7 @@ const toastVariants = cva(
         default:
           "border-scent-accent/40 bg-background text-foreground shadow-[inset_0_1px_0_rgba(255,232,179,0.10),0_22px_44px_-16px_rgba(0,0,0,0.85)]",
         destructive:
-          "destructive group border-destructive bg-destructive text-destructive-foreground shadow-[0_22px_44px_-18px_rgba(0,0,0,0.8)]",
+          "destructive scent-night-panel group border-destructive bg-destructive text-destructive-foreground shadow-[0_22px_44px_-18px_rgba(0,0,0,0.8)]",
       },
     },
     defaultVariants: {

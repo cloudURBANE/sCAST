@@ -203,7 +203,7 @@ export const CommunityFragranceOverlay: React.FC<CommunityFragranceOverlayProps>
           // phones, where the morph runs longer than a 0.24s fade could cover).
           exit={{ opacity: 0, transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] } }}
           transition={{ duration: 0.24, ease: 'easeOut' }}
-          className="community-fragrance-detail fixed inset-0 z-[110] flex flex-col bg-[#020202]"
+          className="scent-night-panel community-fragrance-detail fixed inset-0 z-[110] flex flex-col bg-[#020202]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="community-fragrance-overlay-title"

@@ -147,7 +147,7 @@
   --color-scent-text-primary: #1d1a16;
   --color-scent-text-secondary: #3a352e;
   --color-scent-text-muted: #5c554b;
-  --color-scent-text-subtle: #7a7063;
+  --color-scent-text-subtle: #70675b;
 }
 
 /* The :root sets the page text to the accent and the canvas to scent-bg; in light
@@ -2517,12 +2517,6 @@ html {
   animation: scent-atmosphere-placeholder-sweep 1.45s var(--scent-ease-out) infinite;
 }
 
-.scent-atmosphere-placeholder--static::after {
-  animation: none;
-  transform: translateX(0);
-  opacity: 0.35;
-}
-
 @keyframes scent-atmosphere-placeholder-sweep {
   to {
     transform: translateX(100%);
@@ -4182,6 +4176,12 @@ html {
   position: relative;
 }
 
+/* For a brand line that sits in left-aligned text (Scent of the Day card). */
+.scent-brand-gold-label--start .scent-brand-gold-shimmer,
+.scent-brand-gold-label--start .scent-brand-gold-shimmer::after {
+  text-align: left;
+}
+
 .scent-brand-gold-shimmer::after {
   content: attr(data-text);
   position: absolute;
@@ -4461,12 +4461,90 @@ input.scent-lux-input:focus-visible {
  * scent-type-caption / text-scent-text-*). In light theme those ink tokens flip
  * to dark values and vanish on the #050403 face, so this class re-pins the ink
  * tokens to their dark-theme literals for everything inside the panel. */
-[data-theme="light"] .scent-night-panel {
+[data-theme="light"] .scent-night-panel,
+[data-theme="light"] .scent-consent-surface,
+[data-theme="light"] .scent-lux-input,
+[data-theme="light"] .scent-vault-results-panel,
+[data-theme="light"] .scent-fragrance-card {
+  --color-scent-bg: #030201;
+  --color-scent-surface: #020202;
   --color-scent-text-primary: #fff7ec;
   --color-scent-text-secondary: #ead8bd;
   --color-scent-text-muted: #d8c4a8;
   --color-scent-text-subtle: #bfae98;
   --color-foreground: #fff7ec;
+}
+
+/* Error notes inside a night panel (a post's comments) keep the dark-theme ink. */
+[data-theme="light"] .scent-night-panel .scent-error-panel {
+  --scent-error-ink: #fee2e2;
+  --scent-error-ink-soft: rgb(254 226 226 / 0.84);
+  --scent-error-ink-hover: #fff7ec;
+  --scent-error-edge: rgb(254 202 202 / 0.4);
+  --scent-error-edge-hover: rgb(254 202 202 / 0.7);
+}
+
+/* Night panels with a see-through black face turn grey on the light canvas, so
+ * light theme gives them a solid one. */
+[data-theme="light"] .scent-night-fill {
+  background-color: #0a0805;
+}
+
+/* ─── Light theme: text and controls that sit on the page itself ──────────────
+ * These were drawn for the black canvas (cream ink, faint black washes) and had
+ * no light version, so they vanished or read as grey smudges. Dark is unchanged. */
+
+/* Gold copy straight on the light canvas is under 2:1. Inside these the accent
+ * ink deepens but still follows the chosen accent; gold fills are untouched. */
+[data-theme="light"] .scent-paper-ink,
+[data-theme="light"] .scent-forecast-card {
+  --color-scent-accent: color-mix(in srgb, rgb(var(--scent-accent-rgb)) 45%, #1d1a16);
+}
+
+[data-theme="light"] .scent-forecast-card {
+  background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.72) 44%, rgba(255, 255, 255, 0.4));
+}
+
+[data-theme="light"] .scent-weather-label {
+  color: var(--color-scent-text-muted);
+}
+
+[data-theme="light"] .scent-weather-value {
+  color: var(--color-scent-text-primary);
+  text-shadow: none;
+}
+
+[data-theme="light"] .forecast-day-tile:not(.is-active) {
+  border-color: rgba(29, 26, 22, 0.08);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--color-scent-text-primary);
+}
+
+[data-theme="light"] .forecast-day-tile:not(.is-active) > span:not(.font-serif) {
+  color: var(--color-scent-text-muted);
+}
+
+[data-theme="light"] .scent-topbar-control {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+[data-theme="light"] .scent-topbar-control > svg {
+  color: var(--color-scent-text-secondary);
+}
+
+[data-theme="light"] .scent-vault-grid-toggle {
+  border-color: rgba(29, 26, 22, 0.14);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: none;
+}
+
+[data-theme="light"] .scent-vault-grid-toggle__button {
+  color: rgba(29, 26, 22, 0.6);
+}
+
+[data-theme="light"] .scent-vault-grid-toggle__button[aria-pressed="true"] {
+  color: #1d1a16;
 }
 
 /* ─── Consent surfaces (always dark) ──────────────────────────────────────────

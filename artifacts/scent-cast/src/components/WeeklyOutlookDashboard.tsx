@@ -23,6 +23,9 @@ interface WeeklyOutlookDashboardProps {
   weather: WeatherData | null;
   onSelectFragrance?: (item: Fragrance) => void;
   onExploreVault?: () => void;
+  /** Tells an empty vault apart from one that is loading or failed to load. */
+  vaultStatus?: 'ready' | 'loading' | 'error';
+  onRetryVault?: () => void;
 }
 
 interface OutlookDay {
@@ -458,9 +461,10 @@ function TypedReasonLine({ text }: { text: string }) {
     // Same optics the static line carried: brighter serif italic, width-capped,
     // balance-wrapped, two-line clamp — see the render-site comment.
     <p
-      aria-label={text}
-      className="mx-auto mt-[var(--fc-hero-pill)] max-w-[28rem] px-4 text-center font-serif text-[clamp(0.9rem,3.3vw,1.05rem)] italic leading-snug text-balance line-clamp-2 text-scent-text-primary md:max-w-[32rem] md:text-[clamp(0.98rem,1.6vw,1.14rem)]"
+      className="relative mx-auto mt-[var(--fc-hero-pill)] max-w-[28rem] px-4 text-center font-serif text-[clamp(0.9rem,3.3vw,1.05rem)] italic leading-snug text-balance line-clamp-2 text-scent-text-primary md:max-w-[32rem] md:text-[clamp(0.98rem,1.6vw,1.14rem)]"
     >
+      {/* aria-label is ignored on a paragraph, so screen readers get the full line here. */}
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {text.slice(0, typedChars)}
         <span className="invisible">{text.slice(typedChars)}</span>
@@ -537,7 +541,7 @@ function ForecastNotesLine({ notes }: { notes: string[] }) {
     // no dot to orphan) under the two-line cap.
     <p
       ref={lineRef}
-      className={`relative mt-1.5 line-clamp-2 font-serif text-[clamp(0.9rem,3.1vw,1.1rem)] italic leading-snug text-scent-text-secondary sm:mt-2 md:mt-2.5 md:text-[clamp(1rem,1.7vw,1.2rem)] ${
+      className={`relative mt-1.5 line-clamp-2 w-full font-serif text-[clamp(0.9rem,3.1vw,1.1rem)] italic leading-snug text-scent-text-secondary sm:mt-2 md:mt-2.5 md:text-[clamp(1rem,1.7vw,1.2rem)] ${
         visible.length > 1 ? 'whitespace-nowrap' : ''
       }`}
     >
@@ -684,6 +688,8 @@ export const WeeklyOutlookDashboard: React.FC<WeeklyOutlookDashboardProps> = ({
   weather,
   onSelectFragrance,
   onExploreVault,
+  vaultStatus = 'ready',
+  onRetryVault,
 }) => {
   const prefersReducedMotion = useReducedMotion() === true;
   const forecast = useMemo(
@@ -825,17 +831,28 @@ export const WeeklyOutlookDashboard: React.FC<WeeklyOutlookDashboardProps> = ({
       {/* ~7% smaller again (design review): the search headline is the page-
           level invitation, this is a SECTION title — the two serif registers
           need clearer separation so the page has one heading system. */}
-      <h2 className="forecast-title font-serif italic text-[clamp(1.25rem,4.5vw,1.55rem)] tracking-normal leading-none text-[#fff7ec] sm:text-[clamp(1.45rem,2.3vw,1.7rem)]">
+      <h2 className="forecast-title font-serif italic text-[clamp(1.25rem,4.5vw,1.55rem)] tracking-normal leading-none text-scent-text-primary sm:text-[clamp(1.45rem,2.3vw,1.7rem)]">
         Scent Forecast
       </h2>
 
       {items.length === 0 ? (
-        <div className="mx-auto mt-[var(--fc-title-hero)] flex w-full max-w-[46rem] flex-col items-center gap-3 rounded-[20px] border border-scent-accent/20 bg-gradient-to-b from-white/[0.055] to-black/20 px-5 py-6 text-center sm:gap-4 sm:px-8 sm:py-8">
+        <div className="scent-forecast-card mx-auto mt-[var(--fc-title-hero)] flex w-full max-w-[46rem] flex-col items-center gap-3 rounded-[20px] border border-scent-accent/20 bg-gradient-to-b from-white/[0.055] to-black/20 px-5 py-6 text-center sm:gap-4 sm:px-8 sm:py-8">
           <div className="w-full">
             <p className="font-serif text-xl italic leading-snug text-foreground sm:text-2xl">Your next wear, weather-matched.</p>
-            <p className="mt-2 text-sm leading-6 text-scent-text-muted">Build your vault to get personal daily picks.</p>
+            <p className="mt-2 text-sm leading-6 text-scent-text-muted">
+              {vaultStatus === 'loading'
+                ? 'Opening your vault…'
+                : vaultStatus === 'error'
+                  ? "Your vault couldn't be loaded, so there's no pick to show yet."
+                  : 'Build your vault to get personal daily picks.'}
+            </p>
           </div>
-          {onExploreVault && (
+          {vaultStatus === 'error' && onRetryVault ? (
+            <button type="button" onClick={onRetryVault} className="inline-flex min-h-11 w-full max-w-sm shrink-0 items-center justify-center rounded-full border border-scent-accent/40 bg-scent-accent/[0.06] px-5 py-2 text-sm font-medium text-scent-accent transition-colors hover:bg-scent-accent/15 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+              Try again
+            </button>
+          ) : null}
+          {vaultStatus === 'ready' && onExploreVault && (
             <button type="button" onClick={() => onExploreVault()} className="inline-flex min-h-11 w-full max-w-sm shrink-0 items-center justify-center rounded-full border border-scent-accent/40 bg-scent-accent/[0.06] px-5 py-2 text-sm font-medium text-scent-accent transition-colors hover:bg-scent-accent/15 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background">
               Build your vault
             </button>
@@ -878,7 +895,7 @@ export const WeeklyOutlookDashboard: React.FC<WeeklyOutlookDashboardProps> = ({
             onPointerDown={handleSwipeStart}
             onPointerUp={handleSwipeEnd}
             onPointerCancel={handleSwipeCancel}
-            className="relative mx-auto mt-[var(--fc-title-hero)] w-full max-w-[27rem] touch-pan-y overflow-hidden rounded-[28px] border border-scent-accent/[0.16] bg-gradient-to-b from-white/[0.055] via-black/20 to-black/35 sm:max-w-[34rem] sm:rounded-[32px] md:max-w-[44rem] lg:max-w-[46rem]"
+            className="scent-forecast-card relative mx-auto mt-[var(--fc-title-hero)] w-full max-w-[27rem] touch-pan-y overflow-hidden rounded-[28px] border border-scent-accent/[0.16] bg-gradient-to-b from-white/[0.055] via-black/20 to-black/35 sm:max-w-[34rem] sm:rounded-[32px] md:max-w-[44rem] lg:max-w-[46rem]"
           >
             {/* Centered on the card's axis like every other line in the module.
                 The old right-aligned "1 of 7" counter is gone: the seven-day rail

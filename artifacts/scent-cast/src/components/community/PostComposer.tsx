@@ -28,6 +28,7 @@ import {
 } from '@/components/community/communityPosts';
 import { useWardrobeItems } from '@/context/WardrobeContext';
 import { BottleImage } from '@/components/BottleImage';
+import { readableErrorMessage } from '@/lib/apiFetch';
 import { sanitizeFamilyLabel } from '@/lib/wardrobeSearchSuggest';
 
 interface ComposerRoom {
@@ -655,7 +656,7 @@ export const PostComposer = forwardRef<PostComposerHandle, PostComposerProps>(fu
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
-      notify(err instanceof Error ? err.message : 'Catalog search failed.', 'error');
+      notify(readableErrorMessage(err, "The catalog can't be searched right now. Please try again shortly."), 'error');
     } finally {
       if (fragranceAbortRef.current === controller) {
         fragranceAbortRef.current = null;
@@ -685,7 +686,7 @@ export const PostComposer = forwardRef<PostComposerHandle, PostComposerProps>(fu
         return exists ? current : [...current, snapshot].slice(0, 3);
       });
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'Fragrance could not be attached.', 'error');
+      notify(readableErrorMessage(err, "That fragrance couldn't be attached. Please try again shortly."), 'error');
     } finally {
       setSelectingFragranceId(null);
     }

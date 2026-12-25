@@ -1,6 +1,7 @@
 import React from 'react';
 import { m, useReducedMotion } from 'framer-motion';
 import { useModalBehavior } from '@/hooks/use-modal-behavior';
+import { apiFetch } from '@/lib/apiFetch';
 import { normalizeApiBaseUrl } from '@/lib/imageProxy';
 
 const rawApiBase =
@@ -10,6 +11,25 @@ const API_BASE_URL = normalizeApiBaseUrl(rawApiBase);
 
 function appApiUrl(path: string): string {
   return API_BASE_URL ? `${API_BASE_URL}${path}` : path;
+}
+
+const SIGN_IN_CHECK_MS = 6_000;
+
+/** HEAD, because the service worker can answer a GET from its offline cache. */
+async function isSignInReachable(): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), SIGN_IN_CHECK_MS);
+  try {
+    const res = await apiFetch(appApiUrl('/api/healthz'), {
+      method: 'HEAD',
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 interface AuthModalProps {
@@ -34,6 +54,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const reduceMotion = useReducedMotion();
   const modalRef = React.useRef<HTMLDivElement | null>(null);
   const primaryActionRef = React.useRef<HTMLButtonElement | null>(null);
+  const [checkingSignIn, setCheckingSignIn] = React.useState(false);
+  const [signInUnreachable, setSignInUnreachable] = React.useState(false);
+  const shownError = signInUnreachable
+    ? 'Sign-in is unavailable right now. Please try again shortly.'
+    : errorMessage;
 
   useModalBehavior({
     isOpen: true,
@@ -43,8 +68,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     closeOnEscape: allowDismiss,
   });
 
-  const handleGoogleSignIn = () => {
-    window.location.href = appApiUrl('/api/auth/google');
+  const handleGoogleSignIn = async () => {
+    if (checkingSignIn) return;
+    // Signing in leaves the app for a page the API serves. With the API down
+    // that lands on a dead page, or back here with no explanation, so make sure
+    // it answers first.
+    setSignInUnreachable(false);
+    setCheckingSignIn(true);
+    const reachable = await isSignInReachable();
+    setCheckingSignIn(false);
+    if (reachable) window.location.href = appApiUrl('/api/auth/google');
+    else setSignInUnreachable(true);
   };
 
   const handleContinueAsGuest = () => {
@@ -93,22 +127,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           <div className="w-full space-y-4">
-            {errorMessage ? (
+            {shownError ? (
               <p
                 role="alert"
                 className="text-center text-sm text-red-300 font-sans border border-red-400/40 bg-red-500/10 rounded-2xl px-4 py-3"
               >
-                {errorMessage}
+                {shownError}
               </p>
             ) : null}
             <button
               ref={primaryActionRef}
               type="button"
-              onClick={handleGoogleSignIn}
+              onClick={() => void handleGoogleSignIn()}
+              aria-busy={checkingSignIn}
               className="w-full h-14 bg-white text-black font-sans font-semibold text-sm flex items-center justify-center gap-3 hover:bg-neutral-100 transition-colors rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/85 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <GoogleIcon />
-              Continue with Google
+              {checkingSignIn ? 'Connecting…' : 'Continue with Google'}
             </button>
             {allowDismiss && onClose ? (
               <div className="space-y-2">

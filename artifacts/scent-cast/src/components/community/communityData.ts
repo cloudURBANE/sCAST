@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { BottleImageAdjustment } from '@/lib/bottleImageAdjustment';
+import { apiFetch as fetch } from '@/lib/apiFetch';
 import { normalizeApiBaseUrl } from '@/lib/imageProxy';
 import { sanitizeFamilyLabel } from '@/lib/wardrobeSearchSuggest';
 

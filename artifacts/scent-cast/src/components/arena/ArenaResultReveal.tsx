@@ -97,7 +97,7 @@ export const ArenaResultReveal: React.FC<ArenaResultRevealProps> = ({
     >
       <div
         className={[
-          "relative rounded-lg border border-scent-accent/18 bg-[rgba(5,4,3,0.86)] p-3 text-center shadow-[0_28px_80px_-56px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,236,183,0.08)] sm:p-5",
+          "scent-night-panel scent-night-fill relative rounded-lg border border-scent-accent/18 bg-[rgba(5,4,3,0.86)] p-3 text-center shadow-[0_28px_80px_-56px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,236,183,0.08)] sm:p-5",
           guestLocalOnly ? "pt-12 sm:pt-14" : "",
         ].join(" ")}
         aria-label={`${pickedSide.name} is your pick at ${pickedPercent} percent. ${battle.left.name} has ${leftPercent} percent from ${leftCount} votes. ${battle.right.name} has ${rightPercent} percent from ${rightCount} votes. ${voteStatus}`}
@@ -252,7 +252,7 @@ export const ArenaResultReveal: React.FC<ArenaResultRevealProps> = ({
         )}
       </div>
 
-      <div className="flex justify-center rounded-lg border border-scent-accent/14 bg-black/70 p-3 shadow-[inset_0_1px_0_rgba(255,236,183,0.06)] sm:p-4">
+      <div className="scent-night-panel scent-night-fill flex justify-center rounded-lg border border-scent-accent/14 bg-black/70 p-3 shadow-[inset_0_1px_0_rgba(255,236,183,0.06)] sm:p-4">
         <div className="grid w-full max-w-md grid-cols-2 overflow-hidden rounded-lg bg-black/62 shadow-[inset_0_0_0_1px_rgba(212,175,55,0.14)] sm:min-w-[21rem]">
           <button
             type="button"

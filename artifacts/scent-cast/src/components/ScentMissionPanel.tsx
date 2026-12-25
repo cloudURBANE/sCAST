@@ -70,6 +70,7 @@ import {
 import { BeamMessage } from '@/components/BeamMessage';
 import { BeamCard } from '@/components/BeamCard';
 import { BottleImage } from '@/components/BottleImage';
+import { apiFetch } from '@/lib/apiFetch';
 import type { Fragrance } from '@/components/Wardrobe';
 import { effectiveWithMeItems, type WithMeState } from '@/lib/withMe';
 import type { WeatherData } from '@/context/WeatherContext';
@@ -1507,6 +1508,14 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // The button that opened the chat is gone once it shows, which drops focus to
+  // the top of the page. Focus the panel, not the input, so phones don't raise
+  // the keyboard uninvited.
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    panelRef.current?.focus({ preventScroll: true });
+  }, []);
+
   // Mount the owned portal host inside the App-provided cue container while it is
   // present, and detach it defensively on cleanup / host change. Because the panel
   // owns `cuePortalHost`, React's portal content always unmounts from a node we
@@ -1931,7 +1940,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
       }, MISSION_TIMEOUT_MS);
 
       try {
-        const res = await fetch(SCENT_MISSION_ENDPOINT, {
+        const res = await apiFetch(SCENT_MISSION_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1954,7 +1963,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
           | (ScentMissionResponse & { error?: string })
           | null;
         if (!res.ok || !data) {
-          throw new Error(data?.error || `Mission request failed (${res.status}).`);
+          throw new Error(data?.error || 'The Beam Agent is unreachable right now. Try again in a moment.');
         }
         return data;
       } catch (err) {
@@ -2642,10 +2651,10 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
   const composerPlaceholder =
     composerPlaceholderForState(flowState) ??
     (agentMode === 'fast'
-      ? 'Tap a cue below or type, then send'
+      ? 'Tap a cue or type'
       : agentMode === 'premium'
-        ? 'Tap a cue or describe the impression'
-        : 'Tap a cue below, or describe your day');
+        ? 'Describe the impression'
+        : 'Describe your day');
 
   const actionControls = (
     <div ref={settingsRegionRef} className="relative mx-auto mt-4 w-full max-w-[52rem] sm:mt-5">
@@ -2720,10 +2729,10 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
           // meant to keep typing mid-generation (no ambiguous "can I type / cancel /
           // wait?" state). The send button shows the spinner alongside.
           disabled={busy}
-          placeholder={busy ? 'Composing your recommendation…' : composerFocused ? '' : composerPlaceholder}
+          placeholder={busy ? 'Composing your pick…' : composerFocused ? '' : composerPlaceholder}
           aria-label="Message the Beam Agent"
           autoComplete="off"
-          className={`min-w-0 flex-1 bg-transparent px-1 ${composer ? 'text-left' : 'text-center'} text-[16px] font-medium tracking-[0.015em] text-foreground caret-[#f5bd69] outline-none placeholder:text-[#d8c9b5]/72 disabled:cursor-not-allowed disabled:placeholder:text-[#d8c9b5]/55`}
+          className={`min-w-0 flex-1 bg-transparent px-1 ${composer ? 'text-left' : 'text-center'} text-[16px] font-medium tracking-[0.015em] text-foreground caret-[#f5bd69] outline-none placeholder-shown:text-ellipsis placeholder:text-[14px] placeholder:text-[#d8c9b5]/72 disabled:cursor-not-allowed disabled:placeholder:text-[#d8c9b5]/55`}
         />
         {busy ? (
           // While a turn runs the slot becomes a live Stop control (the standard
@@ -2897,10 +2906,12 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
   const cueChipClass =
     'scent-beam-cue inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 scent-type-chip focus-visible:outline-none disabled:opacity-45';
 
-  const renderCueChip = (reply: QuickReply, key: string) => (
+  // The marquee's second copy only fills the loop: tappable, but not a tab stop.
+  const renderCueChip = (reply: QuickReply, key: string, isLoopCopy: boolean) => (
     <button
       key={key}
       type="button"
+      tabIndex={isLoopCopy ? -1 : undefined}
       onClick={() => handleQuickReply(reply)}
       disabled={busy}
       data-facet={reply.facet}
@@ -3129,7 +3140,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
                     aria-hidden={copy === 1}
                   >
                     {visibleQuickReplies.map((reply) =>
-                      renderCueChip(reply, `${copy}-${reply.facet}-${reply.value}`),
+                      renderCueChip(reply, `${copy}-${reply.facet}-${reply.value}`, copy === 1),
                     )}
                   </div>
                 ))}
@@ -3208,7 +3219,7 @@ export const ScentMissionPanel: React.FC<ScentMissionPanelProps> = ({
   const latestAgentId = lastMessage && lastMessage.role === 'agent' ? lastMessage.id : null;
 
   return (
-    <div className="relative flex min-h-0 w-full min-w-0 flex-col text-center" data-testid="scent-mission-panel">
+    <div ref={panelRef} tabIndex={-1} role="group" aria-label="Beam Agent chat" className="scent-night-panel relative flex min-h-0 w-full min-w-0 flex-col text-center outline-none" data-testid="scent-mission-panel">
       {/* The title, progress, and close control now live in a header strip above
           the card (see App.tsx) so this surface is just the conversation. */}
       <div className="relative mx-auto w-full max-w-[52rem] overflow-hidden rounded-[calc(var(--radius-scent)-14px)]">

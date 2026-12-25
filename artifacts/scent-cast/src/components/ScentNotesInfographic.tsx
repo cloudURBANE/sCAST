@@ -137,7 +137,7 @@ function Panel({
           {title}
         </p>
         {subtitle ? (
-          <p className="mt-1 text-[8.5px] uppercase tracking-[0.22em] text-white/35 font-medium">
+          <p className="mt-1 text-[8.5px] uppercase tracking-[0.22em] text-white/50 font-medium">
             {subtitle}
           </p>
         ) : null}

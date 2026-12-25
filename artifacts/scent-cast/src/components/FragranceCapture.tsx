@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Award, Check, Search } from 'lucide-react';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useCalmMotion } from '@/hooks/useCalmMotion';
+import { readableErrorMessage } from '@/lib/apiFetch';
 import { SCENT_EASE_OUT, SCENT_EASE_OUT_EXPO } from '@/lib/motion';
 import { markHouseLogoFailed, resolveHouseLogoUrl } from '@/lib/houseMark';
 import { ScentIntelligenceLoader } from './ScentIntelligenceLoader';
@@ -10,7 +11,6 @@ import {
   collectMainAccordDisplayRows,
   getFragranceDetails,
   isBackgroundEnrichmentQueued,
-  isFetchNetworkError,
   isSearchResponseDegraded,
   isTransientDetailFetchError,
   normalizeFragranceDetail,
@@ -28,6 +28,9 @@ import {
 import { resolveFragranceFacts } from '@/lib/fragranceFacts';
 import { isIpadSafariPerformanceMode, isLowRenderBudget } from '@/lib/platform';
 import { resolveDisplayableVaultImageUrl } from '@/lib/vaultImagePolicy';
+
+const SEARCH_UNAVAILABLE_MESSAGE =
+  'Fragrance search is temporarily unavailable. Check your connection and try again.';
 
 /**
  * Generate a stable, collision-resistant id for newly added wardrobe items.
@@ -449,6 +452,9 @@ export const FragranceCapture: React.FC<{
   const [errorStatus, setErrorStatus] = useState<string | null>(null);
   const [errorPhase, setErrorPhase] = useState<ErrorPhase>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  // Live search could not be reached, so matches come from the small list that
+  // ships with the app.
+  const [builtInMatchesOnly, setBuiltInMatchesOnly] = useState(false);
   const [syncComplete, setSyncComplete] = useState(false);
   const [loadingSurface, setLoadingSurface] = useState<LoadingSurface>(null);
   const reduceMotion = useReducedMotion();
@@ -642,10 +648,12 @@ export const FragranceCapture: React.FC<{
       // were blocked), so it is surfaced as retryable rather than a flat "no such
       // fragrance" — see the empty-state branch below.
       let searchWasDegraded = false;
+      let liveSearchDown = false;
 
       try {
         const searchData = await searchFragrances(targetQuery, { signal: controller.signal });
         searchWasDegraded = isSearchResponseDegraded(searchData);
+        liveSearchDown = searchData.diagnostics?.fallback_source === 'bundled-catalog';
         const results = Array.isArray(searchData.results) ? searchData.results : [];
         nextMatches = results
           .map((result): FragranceMatch | null => {
@@ -674,17 +682,22 @@ export const FragranceCapture: React.FC<{
       }
 
       if (nextMatches.length === 0) {
-        const fallbackMatch = await searchLocalFallback(targetQuery, controller.signal);
-        if (fallbackMatch) nextMatches = [fallbackMatch];
+        try {
+          const fallbackMatch = await searchLocalFallback(targetQuery, controller.signal);
+          if (fallbackMatch) nextMatches = [fallbackMatch];
+        } catch (err: unknown) {
+          if (err instanceof Error && err.name === 'AbortError') return;
+          // Neither search answered. Report that below as an outage, never as
+          // "no fragrance found".
+          primarySearchError ??= err instanceof Error ? err : new Error(String(err));
+        }
       }
 
       setHasSearched(true);
+      setBuiltInMatchesOnly(liveSearchDown);
       if (nextMatches.length === 0) {
-        if (primarySearchError) {
-          const message = isFetchNetworkError(primarySearchError)
-            ? 'Fragrance search is temporarily unavailable. Check your connection and try again.'
-            : primarySearchError.message || 'Search failed.';
-          setErrorStatus(message);
+        if (primarySearchError || liveSearchDown) {
+          setErrorStatus(readableErrorMessage(primarySearchError, SEARCH_UNAVAILABLE_MESSAGE));
           setErrorPhase('search');
           setLoadingStatus('Search failed.');
         } else if (searchWasDegraded) {
@@ -709,7 +722,7 @@ export const FragranceCapture: React.FC<{
 
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') return; // Ignore expected aborts
-      setErrorStatus(err instanceof Error ? err.message : "Search failed.");
+      setErrorStatus(readableErrorMessage(err, SEARCH_UNAVAILABLE_MESSAGE));
       setErrorPhase('search');
     } finally {
       if (searchAbortController.current === controller) {
@@ -745,11 +758,12 @@ export const FragranceCapture: React.FC<{
           saveResult?.persisted
             ? "Synced to Vault."
             : saveResult?.error
-              ? `Added locally. ${saveResult.error}`
+              ? "Not saved."
               : "Added locally. Sign in to save.",
         );
         if (saveResult?.error) {
-          setErrorStatus(`Added locally, but database save failed: ${saveResult.error}`);
+          // The vault rolls a failed save back, so nothing was kept anywhere.
+          setErrorStatus(`${selected.name} wasn't added to your vault. ${saveResult.error}`);
           setErrorPhase('sync');
           setSyncComplete(false);
           return;
@@ -758,7 +772,7 @@ export const FragranceCapture: React.FC<{
         await sleep(reduceMotion ? REDUCED_MOTION_SETTLE_MS : SYNC_COMPLETE_SETTLE_MS);
         resetState();
       } catch (err: any) {
-        setErrorStatus(err?.message || "Vault sync failed. Please try again.");
+        setErrorStatus(readableErrorMessage(err, "Vault sync failed. Please try again."));
         setErrorPhase('sync');
         setSyncComplete(false);
       } finally {
@@ -1031,11 +1045,11 @@ export const FragranceCapture: React.FC<{
         saveResult?.persisted
           ? "Synced to Vault."
           : saveResult?.error
-            ? `Added locally. ${saveResult.error}`
+            ? "Not saved."
             : "Added locally. Sign in to save.",
       );
       if (saveResult?.error) {
-        setErrorStatus(`Added locally, but database save failed: ${saveResult.error}`);
+        setErrorStatus(`${detailName} wasn't added to your vault. ${saveResult.error}`);
         setErrorPhase('sync');
         setSyncComplete(false);
         return;
@@ -1047,9 +1061,10 @@ export const FragranceCapture: React.FC<{
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
       setErrorStatus(
-        isFetchNetworkError(err)
-          ? 'Fragrance sync is temporarily unavailable. Check your connection and try again.'
-          : (err instanceof Error && err.message) || "Fragrance detail fetch failed. Please check your connection.",
+        readableErrorMessage(
+          err,
+          'Fragrance sync is temporarily unavailable. Check your connection and try again.',
+        ),
       );
       setErrorPhase('sync');
     } finally {
@@ -1398,7 +1413,9 @@ export const FragranceCapture: React.FC<{
             : hasSearched
               ? matches.length > 0
                 ? `${matches.length} fragrance ${matches.length === 1 ? 'result' : 'results'} loaded`
-                : 'No fragrance matches found'
+                : errorStatus
+                  ? ''
+                  : 'No fragrance matches found'
               : ''}
         </div>
 
@@ -1476,7 +1493,7 @@ export const FragranceCapture: React.FC<{
                       scroll area below, so it stays put while the list scrolls.
                       Dismissal is handled by Esc, and re-focusing the field is a
                       tap on the input itself — no separate "Refine" affordance. */}
-                  <div className="mb-4 flex shrink-0 items-center justify-center px-1 sm:mb-5">
+                  <div className="mb-4 flex shrink-0 flex-col items-center justify-center px-1 sm:mb-5">
                     <p className="scent-vault-results-heading min-w-0 max-w-full scent-type-label text-scent-accent">
                       <span className="whitespace-nowrap">
                         Search Results
@@ -1488,6 +1505,11 @@ export const FragranceCapture: React.FC<{
                         </span>
                       </span>
                     </p>
+                    {builtInMatchesOnly ? (
+                      <p className="mt-2 max-w-[24rem] text-center text-sm leading-6 text-scent-text-muted">
+                        Live search is unavailable right now, so these come from a small built-in list.
+                      </p>
+                    ) : null}
                   </div>
 
                   {showFilterBar && (
@@ -1768,4 +1790,4 @@ export const FragranceCapture: React.FC<{
     </div>
   );
 };
-import { launchFetch as fetch } from "@/lib/launchFetch";
+import { launchApiFetch as fetch } from "@/lib/launchFetch";

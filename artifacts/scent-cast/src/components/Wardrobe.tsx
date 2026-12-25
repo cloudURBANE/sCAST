@@ -954,7 +954,7 @@ const VaultDiscoveryProgress: React.FC<{
   const header = (
     <div className="flex items-center justify-between gap-4">
       <span className="scent-type-label text-scent-accent/80">Daily scent forecast</span>
-      <span className="font-mono text-[11px] font-semibold tabular-nums text-scent-accent">
+      <span className="scent-paper-ink font-mono text-[11px] font-semibold tabular-nums text-scent-accent">
         {progress}/{DISCOVERY_TARGET}
       </span>
     </div>
@@ -2108,6 +2108,10 @@ export const Wardrobe: React.FC<{
   // normal grid with a slim discovery-progress strip; 3+ → normal grid only.
   const vaultCount = items.length;
   const showEmptyVaultState = wardrobeLoaded && !wardrobeError && vaultCount === 0;
+  // While the vault is loading, or when it failed to load, its size is unknown —
+  // which is not the same as "0 entries".
+  const vaultUnavailable = Boolean(wardrobeError) && vaultCount === 0;
+  const vaultSizeKnown = vaultCount > 0 || showEmptyVaultState;
   const showDiscoveryBanner =
     wardrobeLoaded && !wardrobeError && vaultCount > 0 && vaultCount < DISCOVERY_TARGET && !activeSearchQuery;
 
@@ -2144,12 +2148,12 @@ export const Wardrobe: React.FC<{
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <div role="status" aria-live="polite" aria-atomic="true">
-                <span className="inline-flex items-center gap-2 rounded-full border border-scent-accent/26 bg-scent-surface/50 px-4 py-1.5 shadow-[inset_0_1px_0_rgba(255,236,183,0.08)]">
-                  <span className="font-mono text-[11px] font-semibold tabular-nums text-scent-accent">{filteredItems.length}</span>
+                <span className="scent-paper-ink inline-flex items-center gap-2 rounded-full border border-scent-accent/26 bg-scent-surface/50 px-4 py-1.5 shadow-[inset_0_1px_0_rgba(255,236,183,0.08)]">
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-scent-accent">{vaultSizeKnown ? filteredItems.length : '–'}</span>
                   <span className="scent-type-label text-scent-accent/80">{filteredItems.length === 1 ? 'Entry' : 'Entries'}</span>
                 </span>
               </div>
-              {!showEmptyVaultState && <VaultWithMeSelector
+              {!showEmptyVaultState && !vaultUnavailable && <VaultWithMeSelector
                 items={items}
                 state={withMeState}
                 onSave={onSaveWithMe}
@@ -2275,7 +2279,7 @@ export const Wardrobe: React.FC<{
                     transition={{ duration: 0.18 }}
                     id="wardrobe-search-suggestions"
                     role="listbox"
-                    className="absolute left-0 right-0 top-full mt-2 max-h-[min(320px,50vh)] overflow-y-auto rounded-[var(--radius-scent)] border border-scent-accent/32 bg-neutral-950/98 shadow-[0_24px_48px_rgba(0,0,0,0.78)] scrollbar-hide z-30"
+                    className="scent-night-panel absolute left-0 right-0 top-full mt-2 max-h-[min(320px,50vh)] overflow-y-auto rounded-[var(--radius-scent)] border border-scent-accent/32 bg-neutral-950/98 shadow-[0_24px_48px_rgba(0,0,0,0.78)] scrollbar-hide z-30"
                   >
                     <li className="px-3 py-2 border-b border-white/8 pointer-events-none">
                       <p className="scent-type-label font-sans">
@@ -2335,7 +2339,7 @@ export const Wardrobe: React.FC<{
             <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
             <div className="flex items-center gap-4 px-4 relative z-10">
               <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-              <h3 className="font-serif italic text-2xl text-white/60 tracking-[0.3em] uppercase">Tactical Selection</h3>
+              <h3 className="font-serif italic text-2xl text-white/60 [[data-theme=light]_&]:text-scent-text-muted tracking-[0.3em] uppercase">Tactical Selection</h3>
               <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
             </div>
             <div className="flex justify-center relative z-10">
@@ -2343,7 +2347,7 @@ export const Wardrobe: React.FC<{
                 <div className="pedestal p-1">
                   <m.div
                     initial={{ scale: 0.98, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                    className="glass-acrylic glass-acrylic-animate rounded-scent p-20 aspect-[3/4] flex flex-col items-center relative overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
+                    className="scent-night-panel glass-acrylic glass-acrylic-animate rounded-scent p-20 aspect-[3/4] flex flex-col items-center relative overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/45"
                     role="button"
                     tabIndex={0}
                     aria-label={`${entryName(featuredItem)} by ${entryBrand(featuredItem)}`}
@@ -2394,7 +2398,24 @@ export const Wardrobe: React.FC<{
               className="mx-auto w-full max-w-xl"
             />
           ) : null}
-          {wardrobeError ? (
+          {wardrobeError && vaultCount > 0 ? (
+            <div
+              role="status"
+              className="mx-auto flex w-full max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-[var(--radius-scent)] border border-scent-accent/18 bg-scent-accent/[0.035] px-4 py-2 text-center"
+            >
+              <p className="text-sm leading-6 text-scent-text-secondary">Couldn&apos;t refresh just now. This is your vault as it last loaded.</p>
+              {onRetryLoadWardrobe && (
+                <button
+                  type="button"
+                  onClick={onRetryLoadWardrobe}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full px-3 scent-type-chip text-scent-accent transition-colors hover:bg-scent-accent/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scent-accent/60"
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          ) : null}
+          {vaultUnavailable ? (
             /* A low-noise, accent-framed status card keeps a temporary sync
                failure legible without making the whole vault feel broken. */
             <div role="alert" className="mx-auto w-full max-w-xl py-8 sm:py-12">
@@ -2550,7 +2571,7 @@ export const Wardrobe: React.FC<{
           <div
             key="wardrobe-detail-modal"
             ref={detailModalRef}
-            className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
+            className="scent-night-panel fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
             role="dialog"
             aria-modal="true"
             aria-labelledby="fragrance-detail-title"
@@ -2641,7 +2662,7 @@ export const Wardrobe: React.FC<{
                           <button
                             type="button"
                             onClick={() => setBottleImageToolsOpen((o) => !o)}
-                            className={`p-1.5 rounded-md border border-white/10 bg-white/[0.04] text-scent-text-muted hover:text-white hover:bg-white/[0.08] transition-colors flex items-center justify-center ${
+                            className={`relative after:absolute after:-inset-2 after:content-[''] p-1.5 rounded-md border border-white/10 bg-white/[0.04] text-scent-text-muted hover:text-white hover:bg-white/[0.08] transition-colors flex items-center justify-center ${
                               bottleImageToolsOpen ? 'text-scent-accent border-scent-accent/30 bg-scent-accent/5' : ''
                             }`}
                             title="Adjust bottle image and settings"
@@ -2701,7 +2722,7 @@ export const Wardrobe: React.FC<{
                               <button
                                 type="button"
                                 onClick={() => setEnlargeOpen(true)}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.04] px-3.5 py-1.5 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/35 hover:bg-scent-accent/[0.08] hover:text-scent-accent"
+                                className="relative inline-flex items-center gap-1.5 rounded-md border border-white/15 after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] bg-white/[0.04] px-3.5 py-1.5 scent-type-chip text-scent-text-muted transition-colors hover:border-scent-accent/35 hover:bg-scent-accent/[0.08] hover:text-scent-accent"
                                 aria-label="Enlarge bottle image"
                               >
                                 <Maximize2 size={13} strokeWidth={1.75} />
@@ -3528,7 +3549,7 @@ export const Wardrobe: React.FC<{
                         } catch {
                           // Context already toasts and re-syncs; keep the modal
                           // open with inline feedback so the click isn't lost.
-                          setDeleteError('Delete failed. The vault was re-synced — try again.');
+                          setDeleteError("Couldn't delete it, so it's still in your vault. Please try again shortly.");
                           setDeleteConfirming(false);
                         } finally {
                           setDeleteBusy(false);
@@ -3611,7 +3632,7 @@ export const Wardrobe: React.FC<{
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="fixed inset-0 z-[130] flex flex-col items-center justify-center bg-black/93 px-4 py-12"
+                  className="scent-night-panel fixed inset-0 z-[130] flex flex-col items-center justify-center bg-black/93 px-4 py-12"
                   onClick={() => setEnlargeOpen(false)}
                 >
                   <button
@@ -3646,7 +3667,7 @@ export const Wardrobe: React.FC<{
                     />
                   </div>
                   <p className="mt-5 scent-type-label font-sans">
-                    Tap outside or Esc to close
+                    Tap outside<span className="hidden [@media(hover:hover)]:inline"> or press Esc</span> to close
                   </p>
                 </m.div>
               ) : null}
@@ -3659,4 +3680,4 @@ export const Wardrobe: React.FC<{
     </div>
   );
 };
-import { launchFetch as fetch } from "@/lib/launchFetch";
+import { launchApiFetch as fetch } from "@/lib/launchFetch";

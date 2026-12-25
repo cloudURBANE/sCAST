@@ -288,7 +288,7 @@ export const ArenaBattleStage: React.FC<ArenaBattleStageProps> = ({
           if (!open) setPendingSwitchChoice(null);
         }}
       >
-        <AlertDialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-lg border border-scent-accent/18 bg-[rgba(5,4,3,0.96)] p-0 text-foreground shadow-[0_28px_90px_-48px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,236,183,0.08)]">
+        <AlertDialogContent className="scent-night-panel w-[calc(100vw-2rem)] max-w-md rounded-lg border border-scent-accent/18 bg-[rgba(5,4,3,0.96)] p-0 text-foreground shadow-[0_28px_90px_-48px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,236,183,0.08)]">
           <div className="p-5 sm:p-6">
             <AlertDialogHeader className="space-y-3 text-center">
               <p className="scent-type-label text-scent-accent">
@@ -323,7 +323,7 @@ export const ArenaBattleStage: React.FC<ArenaBattleStageProps> = ({
       {displayedErrorMessage ? (
         <p
           role="alert"
-          className="mx-auto mt-4 max-w-2xl text-center text-sm text-red-100"
+          className="mx-auto mt-4 max-w-2xl text-center text-sm text-red-100 [[data-theme=light]_&]:text-red-900"
         >
           {displayedErrorMessage}
         </p>
