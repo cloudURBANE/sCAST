@@ -1,7 +1,11 @@
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 const { Client } = require("./lib/db/node_modules/pg");
 
-const rawUrl = process.env.DATABASE_URL || "postgresql://postgres:DfXNcWkuBRTYtjZYWzTDnGBXqlKQRUKg@viaduct.proxy.rlwy.net:55251/scast_api_restored";
+const rawUrl = process.env.DATABASE_URL;
+if (!rawUrl) {
+  console.error("DATABASE_URL is required.");
+  process.exit(1);
+}
 
 async function main() {
   console.log("Connecting to Railway database (scast_api_restored)...");
