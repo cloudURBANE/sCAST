@@ -1,3 +1,4 @@
+import { SilkSweep } from './SilkSweep';
 import React, { useEffect, useRef } from 'react';
 import {
   getThreadTravelSize,
@@ -7,11 +8,6 @@ import {
 } from './threadLines';
 import './ThreadBackground.css';
 
-const MIN_RANDOM_PERCENT = 8;
-const MAX_RANDOM_PERCENT = 92;
-const MIN_SPEED_FACTOR = 0.75;
-const MAX_SPEED_FACTOR = 1.35;
-const MAX_START_DELAY = 2200;
 const IPAD_CSS_LANE_SPREAD = 1.08;
 const IPAD_CSS_BASE_DURATION_SECONDS = 36;
 const MIN_IPAD_CSS_DURATION_SECONDS = 14;
@@ -44,92 +40,68 @@ const IPAD_OPTIMIZED_THREAD_IDS = new Set([
 ]);
 const IPAD_OPTIMIZED_THREAD_LINES = THREAD_LINES.filter((thread) => IPAD_OPTIMIZED_THREAD_IDS.has(thread.id));
 
-function randomBetween(min: number, max: number): number {
-  return min + Math.random() * (max - min);
-}
-
 function clamp(min: number, value: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function randomizeThreadLane(): number {
-  return randomBetween(MIN_RANDOM_PERCENT, MAX_RANDOM_PERCENT);
+// Phase runs from fully offscreen to fully offscreen. Keeping it normalized
+// preserves the composition across resizes and makes both directions symmetric.
+function initialPhase(thread: ThreadLine): number {
+  const fraction = thread.stillPositionPercent / 100;
+  return thread.direction === 1 ? fraction : 1 - fraction;
 }
 
-function getTravelLimit(thread: ThreadLine): number {
-  return thread.axis === 'x' ? window.innerWidth : window.innerHeight;
+function createThreadState(thread: ThreadLine, element: HTMLDivElement | undefined) {
+  return {
+    thread, element,
+    phase: initialPhase(thread),
+    length: getThreadTravelSize(thread),
+    depth: { far: 0.54, mid: 0.78, near: 1 }[thread.depth],
+    x: 0, y: 0, angle: 0, opacity: 0,
+  };
 }
 
-function getInitialPosition(thread: ThreadLine): number {
-  const limit = getTravelLimit(thread);
-  const travelSize = getThreadTravelSize(thread);
-  return randomBetween(-travelSize, limit + travelSize);
+type ThreadState = ReturnType<typeof createThreadState>;
+
+function placeThread(state: ThreadState, width: number, height: number, time: number, dt: number, still: boolean) {
+  const { thread, length, depth } = state;
+  const horizontal = thread.axis === 'x';
+  const span = horizontal ? width : height;
+  const cross = horizontal ? height : width;
+  const distance = span + length;
+  const lane = thread.stillLanePercent / 100;
+  const seed = lane * Math.PI * 2;
+  // Nearby strands share a slow current. Short sparks overtake the long silk.
+  const current = time * 0.42 + seed;
+  const speed = (24 + thread.speed * 32) * depth * clamp(0.66, span / 1100, 1.14);
+  state.phase = (state.phase + dt * speed * (1 + 0.12 * Math.sin(current)) / distance) % 1;
+  const progress = thread.direction === 1 ? state.phase : 1 - state.phase;
+  const along = still ? span * thread.stillPositionPercent / 100 : distance * progress - length / 2;
+  const wave = current + progress * 4;
+  const amplitude = still ? 0 : Math.min(14, cross * 0.011) * depth;
+  const across = cross * lane + amplitude * (Math.sin(wave) + 0.32 * Math.sin(time * 0.73 - seed));
+  state.x = horizontal ? along : across;
+  state.y = horizontal ? across : along;
+  state.angle = (horizontal ? 1 : -1) * amplitude * 4 * Math.cos(wave) / distance;
+  const edge = Math.min(1, Math.min(progress, 1 - progress) / 0.14);
+  state.opacity = thread.presence * (still ? 0.64 : edge * edge * (3 - 2 * edge) * (0.87 + 0.13 * Math.sin(wave)));
 }
 
-function getLaneOffset(thread: ThreadLine, lanePercent: number): number {
-  const limit = thread.axis === 'x' ? window.innerHeight : window.innerWidth;
-  return (limit * lanePercent) / 100;
-}
-
-function computeTopLeft(
-  thread: ThreadLine,
-  position: number,
-  lanePercent: number,
-  boxW: number,
-  boxH: number,
-): { x: number; y: number } {
-  const lane = getLaneOffset(thread, lanePercent);
-
-  if (thread.axis === 'x') {
-    const x = thread.direction === 1 ? position : position - boxW;
-    return { x, y: lane };
+// Light catches only when the luminous centers pass through each other.
+// A squared falloff keeps the edge of the reflection continuous.
+function reflectCrossings(rows: ThreadState[], columns: ThreadState[]) {
+  for (const row of rows) {
+    for (const column of columns) {
+      const dx = (row.x - column.x) / (row.length * 0.48);
+      const dy = (row.y - column.y) / (column.length * 0.48);
+      const overlap = 1 - dx * dx - dy * dy;
+      if (overlap <= 0) continue;
+      const glint = overlap * overlap * row.opacity * column.opacity * 0.72;
+      row.opacity = Math.min(1, row.opacity + glint);
+      column.opacity = Math.min(1, column.opacity + glint);
+    }
   }
-
-  const y = thread.direction === 1 ? position : position - boxH;
-  return { x: lane, y };
 }
-
-function computeOpacity(thread: ThreadLine, position: number): number {
-  const { direction, fade } = thread;
-  if (fade == null) return thread.presence;
-
-  const limit = getTravelLimit(thread);
-  let fadeOpacity = 1;
-
-  if (direction === 1) {
-    if (position < fade) fadeOpacity = Math.max(0, position / fade);
-    else if (position > limit - fade) fadeOpacity = Math.max(0, (limit + fade - position) / fade);
-  } else {
-    if (position > limit - fade) fadeOpacity = Math.max(0, (limit - position) / fade);
-    else if (position < fade) fadeOpacity = Math.max(0, position / fade);
-  }
-
-  return fadeOpacity * thread.presence;
-}
-
-function shouldWrap(thread: ThreadLine, position: number): boolean {
-  const limit = getTravelLimit(thread);
-  const travelSize = getThreadTravelSize(thread);
-  if (thread.direction === 1) return position > limit + travelSize;
-  return position < -travelSize;
-}
-
-function resetPosition(thread: ThreadLine): number {
-  const travelSize = getThreadTravelSize(thread);
-  if (thread.direction === 1) return randomBetween(-travelSize * 3, -travelSize);
-  return getTravelLimit(thread) + randomBetween(travelSize, travelSize * 3);
-}
-
-type ThreadState = {
-  thread: ThreadLine;
-  element: HTMLDivElement | null;
-  position: number;
-  speed: number;
-  startAt: number;
-  lanePercent: number;
-  boxW: number;
-  boxH: number;
-};
 
 export type ThreadBackgroundFrameMetrics = {
   drawCount: number;
@@ -205,9 +177,9 @@ function getCssPresence(thread: ThreadLine): number {
   return clamp(0, thread.presence * toneBoost, 0.86);
 }
 
-function getCssAnimatedThreadStyle(thread: ThreadLine, index: number): ThreadLineStyle {
+function getCssAnimatedThreadStyle(thread: ThreadLine): ThreadLineStyle {
   const duration = getCssAnimationDuration(thread);
-  const delay = -((index * 3.7) % duration);
+  const delay = -initialPhase(thread) * duration;
   const lanePercent = getCssLanePercent(thread);
   const laneUnit = thread.axis === 'x' ? 'vh' : 'vw';
   const positionUnit = thread.axis === 'x' ? 'vw' : 'vh';
@@ -235,9 +207,9 @@ function getIpadOptimizedAnimationDuration(thread: ThreadLine): number {
   );
 }
 
-function getIpadOptimizedThreadStyle(thread: ThreadLine, index: number): ThreadLineStyle {
+function getIpadOptimizedThreadStyle(thread: ThreadLine): ThreadLineStyle {
   const duration = getIpadOptimizedAnimationDuration(thread);
-  const delay = -((index * 4.9) % duration);
+  const delay = -initialPhase(thread) * duration;
   const lanePercent = clamp(6, 50 + (thread.stillLanePercent - 50) * IPAD_OPTIMIZED_LANE_SPREAD, 94);
   const laneUnit = thread.axis === 'x' ? 'vh' : 'vw';
   const positionUnit = thread.axis === 'x' ? 'vw' : 'vh';
@@ -255,55 +227,6 @@ function getIpadOptimizedThreadStyle(thread: ThreadLine, index: number): ThreadL
     '--thread-static-opacity': (presence * 0.72).toFixed(3),
     '--thread-static-x': thread.axis === 'x' ? `${thread.stillPositionPercent}${positionUnit}` : `${lanePercent}${laneUnit}`,
     '--thread-static-y': thread.axis === 'x' ? `${lanePercent}${laneUnit}` : `${thread.stillPositionPercent}${positionUnit}`,
-  };
-}
-
-function createThreadState(thread: ThreadLine, now: number): ThreadState {
-  return {
-    thread,
-    element: null,
-    position: getInitialPosition(thread),
-    speed: thread.speed * randomBetween(MIN_SPEED_FACTOR, MAX_SPEED_FACTOR),
-    startAt: now + randomBetween(0, MAX_START_DELAY),
-    lanePercent: randomizeThreadLane(),
-    boxW: thread.width,
-    boxH: thread.height,
-  };
-}
-
-function resetMotionState(state: ThreadState, now: number) {
-  state.position = getInitialPosition(state.thread);
-  state.speed = state.thread.speed * randomBetween(MIN_SPEED_FACTOR, MAX_SPEED_FACTOR);
-  state.startAt = now + randomBetween(0, MAX_START_DELAY);
-  state.lanePercent = randomizeThreadLane();
-}
-
-function applyReducedMotionComposition(states: ThreadState[]) {
-  for (const state of states) {
-    state.position = (getTravelLimit(state.thread) * state.thread.stillPositionPercent) / 100;
-    state.lanePercent = state.thread.stillLanePercent;
-    state.speed = state.thread.speed;
-    state.startAt = 0;
-  }
-}
-
-function applyThreadStyle(state: ThreadState): ThreadBackgroundFrameMetrics['sample'] {
-  const { element, thread } = state;
-  if (!element) return null;
-
-  const opacity = computeOpacity(thread, state.position);
-  const { x, y } = computeTopLeft(thread, state.position, state.lanePercent, state.boxW, state.boxH);
-
-  element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  element.style.opacity = opacity.toFixed(3);
-
-  if (opacity <= 0) return null;
-  return {
-    id: thread.id,
-    x,
-    y,
-    position: state.position,
-    opacity,
   };
 }
 
@@ -328,12 +251,11 @@ export const ThreadBackground: React.FC<ThreadBackgroundProps> = React.memo(({ o
     if (mode !== 'raf') return;
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const states = THREAD_LINES.map((thread) => createThreadState(thread, performance.now()));
-    states.forEach((state) => {
-      state.element = elementRefs.current.get(state.thread.id) ?? null;
-    });
-    if (motionQuery.matches) applyReducedMotionComposition(states);
-
+    const states = THREAD_LINES.map((thread) => createThreadState(thread, elementRefs.current.get(thread.id)));
+    const reflective = states.filter(({ thread }) => thread.tone !== 'shadow' && thread.tone !== 'smoke');
+    const rows = reflective.filter(({ thread }) => thread.axis === 'x');
+    const columns = reflective.filter(({ thread }) => thread.axis === 'y');
+    let time = 0;
     let animationFrame = 0;
     let lastTime: number | null = null;
     let cancelled = false;
@@ -353,11 +275,25 @@ export const ThreadBackground: React.FC<ThreadBackgroundProps> = React.memo(({ o
       });
     };
 
-    const draw = (now = performance.now()) => {
+    const draw = (now = performance.now(), dt = 0) => {
+      const { innerWidth: width, innerHeight: height } = window;
+      const still = motionQuery.matches;
+      time += dt;
+      for (const state of states) placeThread(state, width, height, time, dt, still);
+      if (!still) reflectCrossings(rows, columns);
+
       let sample: ThreadBackgroundFrameMetrics['sample'] = null;
-      for (const state of states) {
-        const nextSample = applyThreadStyle(state);
-        if (!sample && nextSample) sample = nextSample;
+      for (const { thread, element, x, y, angle, opacity } of states) {
+        if (!element) continue;
+        const left = x - thread.width / 2;
+        const top = y - thread.height / 2;
+        element.style.transform = `translate3d(${left}px, ${top}px, 0) rotate(${angle}rad)`;
+        const alpha = opacity.toFixed(3);
+        if (element.style.opacity !== alpha) element.style.opacity = alpha;
+        if (onFrameRef.current && !sample && opacity > 0) {
+          const position = thread.axis === 'x' ? left : top;
+          sample = { id: thread.id, x: left, y: top, position, opacity };
+        }
       }
       reportFrame(now, sample);
     };
@@ -376,22 +312,9 @@ export const ThreadBackground: React.FC<ThreadBackgroundProps> = React.memo(({ o
         return;
       }
 
-      const elapsedFrames = lastTime == null ? 1 : Math.min(2, ((now - lastTime) * 60) / 1000);
+      const dt = lastTime == null ? 0 : clamp(0, (now - lastTime) / 1000, 0.05);
       lastTime = now;
-
-      for (const state of states) {
-        if (now < state.startAt) continue;
-
-        state.position += state.speed * state.thread.direction * elapsedFrames;
-
-        if (shouldWrap(state.thread, state.position)) {
-          state.lanePercent = randomizeThreadLane();
-          state.speed = state.thread.speed * randomBetween(MIN_SPEED_FACTOR, MAX_SPEED_FACTOR);
-          state.position = resetPosition(state.thread);
-        }
-      }
-
-      draw(now);
+      draw(now, dt);
       animationFrame = window.requestAnimationFrame(tick);
     };
 
@@ -402,11 +325,6 @@ export const ThreadBackground: React.FC<ThreadBackgroundProps> = React.memo(({ o
     };
 
     const handleResize = () => {
-      if (motionQuery.matches) {
-        applyReducedMotionComposition(states);
-        draw();
-        return;
-      }
       if (!animationFrame) draw();
     };
 
@@ -421,12 +339,9 @@ export const ThreadBackground: React.FC<ThreadBackgroundProps> = React.memo(({ o
     const handleMotionPreferenceChange = () => {
       if (motionQuery.matches) {
         stopLoop();
-        applyReducedMotionComposition(states);
         draw();
         return;
       }
-      const now = performance.now();
-      states.forEach((state) => resetMotionState(state, now));
       startLoop();
     };
 
@@ -456,7 +371,9 @@ export const ThreadBackground: React.FC<ThreadBackgroundProps> = React.memo(({ o
 
   return (
     <div className={`scent-thread-field scent-thread-field--mode-${mode}`} aria-hidden="true">
-      {renderedThreads.map((thread, index) => (
+      <SilkSweep upper />
+      <SilkSweep upper={false} />
+      {renderedThreads.map((thread) => (
         <div
           key={thread.id}
           className={getThreadClassName(thread, mode)}
@@ -465,9 +382,9 @@ export const ThreadBackground: React.FC<ThreadBackgroundProps> = React.memo(({ o
             else elementRefs.current.delete(thread.id);
           }}
           style={mode === 'ipad-optimized'
-            ? getIpadOptimizedThreadStyle(thread, index)
+            ? getIpadOptimizedThreadStyle(thread)
             : mode === 'css-animated' || mode === 'static'
-              ? getCssAnimatedThreadStyle(thread, index)
+              ? getCssAnimatedThreadStyle(thread)
               : getThreadStyle(thread)}
         />
       ))}

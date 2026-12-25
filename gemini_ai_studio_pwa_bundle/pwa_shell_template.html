@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ScentBeam Universal PWA Shell</title>
+  <style>
+    /* SCENTBEAM UNIVERSAL PWA SHELL DESIGN SYSTEM */
+    :root {
+      --brand-hue: 220;
+      --brand-sat: 85%;
+      --brand-light: 58%;
+
+      --primary: hsl(var(--brand-hue), var(--brand-sat), var(--brand-light));
+      --primary-hover: hsl(var(--brand-hue), var(--brand-sat), calc(var(--brand-light) - 8%));
+      --primary-alpha: hsla(var(--brand-hue), var(--brand-sat), var(--brand-light), 0.12);
+
+      --bg-app: hsl(222, 24%, 8%);
+      --bg-surface: hsl(222, 18%, 12%);
+      --bg-surface-elevated: hsl(222, 16%, 16%);
+      --bg-glass: hsla(222, 20%, 10%, 0.75);
+
+      --border-subtle: hsla(220, 15%, 80%, 0.1);
+      --border-focus: hsla(var(--brand-hue), var(--brand-sat), var(--brand-light), 0.4);
+
+      --text-main: hsl(210, 20%, 98%);
+      --text-muted: hsl(215, 12%, 65%);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --nav-height: 64px;
+      --bottom-nav-height: 68px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 768px) { body { padding-bottom: 0; } }
+
+    /* Top Navigation */
+    .pwa-top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      gap: 1rem;
+    }
+
+    .pwa-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .pwa-search-wrapper { flex: 1; max-width: 480px; position: relative; }
+
+    .pwa-search-input {
+      width: 100%;
+      height: 40px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 0 1rem 0 2.5rem;
+      color: var(--text-main);
+      font-size: 0.875rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .pwa-search-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--primary-alpha);
+    }
+
+    .pwa-search-icon {
+      position: absolute;
+      left: 0.875rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Main Container & Grid */
+    .pwa-main-container { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+
+    .pwa-hero-header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.025em; }
+
+    .pwa-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .pwa-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .pwa-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-focus);
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .pwa-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    @media (min-width: 768px) { .pwa-bottom-nav { display: none; } }
+
+    .pwa-tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .pwa-tab-item.active { color: var(--primary); font-weight: 700; }
+
+    /* Slide Drawer */
+    .pwa-drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .pwa-drawer-backdrop.active { opacity: 1; pointer-events: auto; }
+
+    .pwa-drawer {
+      position: fixed; right: 0; top: 0; bottom: 0; width: 100%; max-width: 420px;
+      background: var(--bg-surface-elevated); z-index: 201; transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); padding: 1.5rem; overflow-y: auto;
+    }
+    .pwa-drawer.active { transform: translateX(0); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="pwa-top-nav">
+    <a href="#" class="pwa-brand" id="brand-logo">
+      <span style="color: var(--primary);">⚡</span>
+      <span id="brand-title">PWA Shell</span>
+    </a>
+    <div class="pwa-search-wrapper">
+      <svg class="pwa-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" class="pwa-search-input" id="global-search" placeholder="Type to filter items live..." oninput="filterGrid(this.value)" />
+    </div>
+  </header>
+
+  <!-- MAIN VIEW -->
+  <main class="pwa-main-container">
+    <header class="pwa-hero-header">
+      <h1 id="hero-title">Curated PWA Shell</h1>
+      <p id="hero-subtitle" style="color: var(--text-muted); margin-top: 0.5rem;">ScentBeam dynamic UI template for Progressive Web Applications.</p>
+    </header>
+
+    <section class="pwa-grid" id="content-grid"></section>
+  </main>
+
+  <!-- SLIDE DRAWER -->
+  <div class="pwa-drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer()"></div>
+  <aside class="pwa-drawer" id="drawer-panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h2 id="drawer-title">Details</h2>
+      <button onclick="toggleDrawer()" style="background:none; border:none; color:var(--text-main); font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div id="drawer-body" style="color: var(--text-muted); line-height: 1.6;"></div>
+  </aside>
+
+  <!-- MOBILE BOTTOM TAB BAR -->
+  <nav class="pwa-bottom-nav">
+    <button class="pwa-tab-item active"><span>🏠</span><span>Home</span></button>
+    <button class="pwa-tab-item"><span>🔍</span><span>Explore</span></button>
+    <button class="pwa-tab-item" onclick="toggleDrawer()"><span>📑</span><span>Details</span></button>
+  </nav>
+
+  <script>
+    const sampleItems = [
+      { id: '1', title: 'Artisanal Selection', icon: '☕', desc: 'Handcrafted single-origin roasts.', badge: '$18.00', details: 'Full details on origin, roast profile, and notes.' },
+      { id: '2', title: 'Wellness Session', icon: '🌿', desc: 'Aromatherapy and relaxation package.', badge: 'Booked', details: '60-minute session with certified therapists.' },
+      { id: '3', title: 'Analytics Metric', icon: '📈', desc: 'Realtime user engagement funnel.', badge: '+24%', details: 'Conversion metrics and latency telemetry breakdown.' }
+    ];
+
+    function renderGrid(items) {
+      document.getElementById('content-grid').innerHTML = items.map(item => `
+        <article class="pwa-card" onclick="openDetail('${item.id}')">
+          <div style="font-size: 2rem; margin-bottom: 0.75rem;">${item.icon}</div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">${item.title}</h3>
+          <p style="color: var(--text-muted); font-size: 0.875rem; flex: 1;">${item.desc}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; padding-top:0.75rem; border-top:1px solid var(--border-subtle);">
+            <span style="font-weight:700; color:var(--primary);">${item.badge}</span>
+            <button style="background:var(--primary-alpha); color:var(--primary); border:none; padding:0.4rem 0.8rem; border-radius:var(--radius-sm); font-weight:600; cursor:pointer;">View</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterGrid(query) {
+      const q = query.toLowerCase();
+      const filtered = sampleItems.filter(i => i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
+      renderGrid(filtered);
+    }
+
+    function openDetail(id) {
+      const item = sampleItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('drawer-title').textContent = item.title;
+      document.getElementById('drawer-body').innerHTML = `
+        <div style="font-size: 3rem; text-align: center; margin: 1rem 0;">${item.icon}</div>
+        <p>${item.details}</p>
+        <button style="width: 100%; margin-top: 2rem; background: var(--primary); color: #fff; border: none; padding: 0.8rem; border-radius: var(--radius-md); font-weight: 700; cursor: pointer;">Action Item</button>
+      `;
+      toggleDrawer();
+    }
+
+    function toggleDrawer() {
+      document.getElementById('drawer-backdrop').classList.toggle('active');
+      document.getElementById('drawer-panel').classList.toggle('active');
+    }
+
+    renderGrid(sampleItems);
+  </script>
+</body>
+</html>

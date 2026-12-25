@@ -143,7 +143,7 @@
   animation-duration: var(--thread-duration);
   animation-fill-mode: both;
   animation-iteration-count: infinite;
-  animation-timing-function: linear;
+  animation-timing-function: cubic-bezier(0.36, 0.29, 0.64, 0.71);
   opacity: 0;
   will-change: transform;
 }
@@ -161,7 +161,7 @@
   animation-duration: var(--thread-duration);
   animation-fill-mode: both;
   animation-iteration-count: infinite;
-  animation-timing-function: linear;
+  animation-timing-function: cubic-bezier(0.36, 0.29, 0.64, 0.71);
   filter: none;
   opacity: 0;
   /* No `will-change`: the scent-thread-travel-* keyframes animate
@@ -315,6 +315,12 @@
   opacity: calc(var(--thread-core-opacity) * var(--thread-tone-core-opacity));
 }
 
+/* Mirror the tapered highlight so the bright end always leads. */
+.scent-thread-line--direction-reverse::before,
+.scent-thread-line--direction-reverse::after {
+  rotate: 180deg;
+}
+
 .scent-thread-line--axis-y {
   --thread-angle: 180deg;
   --thread-aura-inset: -12px -5px;
@@ -332,16 +338,16 @@
   z-index: 2;
   --thread-aura-blur: 6px;
   --thread-aura-opacity: 0.22;
-  --thread-core-opacity: 0.34;
+  --thread-core-opacity: 0.49;
   --thread-core-blur: 0.4px;
 }
 
 .scent-thread-line--depth-near {
   z-index: 3;
   --thread-aura-blur: 4px;
-  --thread-aura-opacity: 0.3;
-  --thread-core-opacity: 0.52;
-  --thread-core-blur: 0.2px;
+  --thread-aura-opacity: 0.23;
+  --thread-core-opacity: 0.78;
+  --thread-core-blur: 0px;
 }
 
 .scent-thread-line--tone-shadow {
@@ -375,25 +381,25 @@
     opacity: 0;
   }
 
-  8%,
-  92% {
+  14%,
+  86% {
     opacity: var(--thread-presence);
   }
 
   100% {
-    transform: translate3d(calc(100vw + var(--thread-travel-size)), var(--thread-lane-offset), 0);
+    transform: translate3d(100vw, var(--thread-lane-offset), 0);
     opacity: 0;
   }
 }
 
 @keyframes scent-thread-travel-x-reverse {
   0% {
-    transform: translate3d(calc(100vw + var(--thread-travel-size)), var(--thread-lane-offset), 0);
+    transform: translate3d(100vw, var(--thread-lane-offset), 0);
     opacity: 0;
   }
 
-  8%,
-  92% {
+  14%,
+  86% {
     opacity: var(--thread-presence);
   }
 
@@ -409,25 +415,25 @@
     opacity: 0;
   }
 
-  8%,
-  92% {
+  14%,
+  86% {
     opacity: var(--thread-presence);
   }
 
   100% {
-    transform: translate3d(var(--thread-lane-offset), calc(100vh + var(--thread-travel-size)), 0);
+    transform: translate3d(var(--thread-lane-offset), 100vh, 0);
     opacity: 0;
   }
 }
 
 @keyframes scent-thread-travel-y-reverse {
   0% {
-    transform: translate3d(var(--thread-lane-offset), calc(100vh + var(--thread-travel-size)), 0);
+    transform: translate3d(var(--thread-lane-offset), 100vh, 0);
     opacity: 0;
   }
 
-  8%,
-  92% {
+  14%,
+  86% {
     opacity: var(--thread-presence);
   }
 
@@ -460,12 +466,12 @@
 
   .scent-thread-line--depth-mid {
     --thread-aura-opacity: 0.18;
-    --thread-core-opacity: 0.3;
+    --thread-core-opacity: 0.42;
   }
 
   .scent-thread-line--depth-near {
     --thread-aura-opacity: 0.24;
-    --thread-core-opacity: 0.46;
+    --thread-core-opacity: 0.66;
   }
 }
 
@@ -486,9 +492,76 @@
     will-change: auto;
   }
 
+  .scent-thread-line--mode-ipad-optimized,
   .scent-thread-line--mode-css-animated {
-    animation: none;
+    animation: none !important;
     opacity: var(--thread-static-opacity);
     transform: translate3d(var(--thread-static-x), var(--thread-static-y), 0);
   }
+}
+
+.scent-silk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.96;
+  overflow: visible;
+  background:
+    radial-gradient(ellipse 22% 13% at 29% 73%, rgb(230 135 36 / 9%), transparent),
+    radial-gradient(ellipse 15% 24% at 84% 58%, rgb(255 178 64 / 8%), transparent);
+}
+
+.scent-silk--upper {
+  background: radial-gradient(ellipse 17% 24% at 16% 32%, rgb(255 178 64 / 10%), transparent);
+  opacity: 0.68;
+}
+
+.scent-silk-light {
+  opacity: 0;
+}
+
+.scent-thread-field--mode-raf .scent-thread-line::after,
+.scent-thread-field--mode-raf .scent-thread-line::before {
+  scale: 0.58;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scent-thread-field--mode-raf .scent-silk {
+    animation: scent-silk-drift 12s ease-in-out infinite alternate;
+  }
+
+  .scent-thread-field--mode-raf .scent-silk--upper {
+    animation-duration: 17s;
+    animation-direction: alternate-reverse;
+  }
+
+  .scent-thread-field--mode-raf .scent-silk-fold:nth-child(2) {
+    transform-origin: 55% 80%;
+    animation: scent-silk-fold 8s ease-in-out infinite alternate;
+  }
+
+  .scent-thread-field--mode-raf .scent-silk--upper .scent-silk-fold:nth-child(2) {
+    animation-duration: 11s;
+    animation-delay: -6s;
+  }
+
+  .scent-thread-field--mode-raf .scent-silk-light {
+    opacity: 0.84;
+    animation: scent-silk-run linear infinite;
+  }
+}
+
+@keyframes scent-silk-drift {
+  from { transform: scale(1.12) translate(-3%, 2%) skewY(-3deg); }
+  to { transform: scale(1.12) translate(3%, -2%) skewY(3deg); }
+}
+
+@keyframes scent-silk-fold {
+  from { transform: translateY(-12px) skewY(5deg) scaleY(0.88); }
+  to { transform: translateY(19px) skewY(-6deg) scaleY(1.12); }
+}
+
+@keyframes scent-silk-run {
+  to { stroke-dashoffset: -100; }
 }

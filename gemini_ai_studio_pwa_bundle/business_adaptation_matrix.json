@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Business Adaptation Matrix",
+  "description": "Mapping matrix for adapting the ScentBeam PWA Shell to any business query",
+  "niches": {
+    "coffee_roaster": {
+      "brand_hue": 28,
+      "brand_title": "Artisan Coffee Roasters",
+      "hero_title": "Fresh Single-Origin Beans & Brews",
+      "primary_action": "Order Pickup",
+      "slots": {
+        "top_nav": "Logo + Search + Cart",
+        "bottom_nav": "Home | Menu | Subscriptions | Cart",
+        "drawer": "Roast Profile, Tasting Notes, Grind Selector"
+      }
+    },
+    "spa_wellness": {
+      "brand_hue": 165,
+      "brand_title": "Serene Sanctuary Spa",
+      "hero_title": "Aromatherapy & Holistic Care",
+      "primary_action": "Book Appointment",
+      "slots": {
+        "top_nav": "Logo + Search + Booking Status",
+        "bottom_nav": "Services | Therapists | Packages | Account",
+        "drawer": "Duration, Practitioner Profile, Date Selector"
+      }
+    },
+    "sneaker_boutique": {
+      "brand_hue": 12,
+      "brand_title": "Kicks & Apparel Lab",
+      "hero_title": "Rare Drops & Streetwear",
+      "primary_action": "Reserve Pair",
+      "slots": {
+        "top_nav": "Logo + Search + Wishlist",
+        "bottom_nav": "Drops | Brands | Sizes | Profile",
+        "drawer": "Size Grid, Authenticity Verification, Checkout"
+      }
+    },
+    "saas_analytics": {
+      "brand_hue": 215,
+      "brand_title": "Telemetry Cloud",
+      "hero_title": "Realtime App Intelligence",
+      "primary_action": "Configure Alert",
+      "slots": {
+        "top_nav": "Logo + Command Bar + API Key Status",
+        "bottom_nav": "Overview | Latency | Logs | Settings",
+        "drawer": "Trace Inspector, Stacktrace, Log Payload"
+      }
+    }
+  }
+}
